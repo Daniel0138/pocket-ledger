@@ -3,7 +3,7 @@
 export const LANGS = { en: "English", pt: "Português (Brasil)" };
 
 const en = {
-  "tab.home": "Home", "tab.expenses": "Expenses", "tab.reports": "Reports", "tab.settings": "Settings", "tab.add": "Add expense", "tab.nav": "Sections",
+  "tab.home": "Home", "tab.expenses": "Expenses", "tab.reports": "Analytics", "tab.settings": "Settings", "tab.add": "Add expense", "tab.nav": "Sections",
   "nav.prev": "Previous", "nav.next": "Next",
 
   "cat.food": "Food", "cat.groceries": "Groceries", "cat.transport": "Transport", "cat.housing": "Housing",
@@ -108,7 +108,7 @@ const en = {
 };
 
 const pt = {
-  "tab.home": "Início", "tab.expenses": "Gastos", "tab.reports": "Relatórios", "tab.settings": "Ajustes", "tab.add": "Adicionar gasto", "tab.nav": "Seções",
+  "tab.home": "Início", "tab.expenses": "Gastos", "tab.reports": "Análises", "tab.settings": "Ajustes", "tab.add": "Adicionar gasto", "tab.nav": "Seções",
   "nav.prev": "Anterior", "nav.next": "Próximo",
 
   "cat.food": "Alimentação", "cat.groceries": "Mercado", "cat.transport": "Transporte", "cat.housing": "Moradia",
@@ -214,7 +214,7 @@ const pt = {
 
 /* v3: income, plan, goals, recurring, health score, lock, reminders. Later keys replace earlier ones. */
 Object.assign(en, {
-  "tab.activity": "Activity", "tab.plan": "Plan", "tab.add": "Add", "nav.back": "Back",
+  "tab.activity": "Transactions", "tab.plan": "Plan", "tab.add": "Add", "nav.back": "Back",
   "cat.debt": "Debt payments",
   "entry.expense": "Expense", "entry.income": "Income", "sheet.type": "Expense or income",
   "sheet.addIncome": "Add income", "sheet.editIncome": "Edit income", "sheet.source": "Source", "sheet.deleteIncome": "Delete income",
@@ -315,7 +315,7 @@ Object.assign(en, {
 });
 
 Object.assign(pt, {
-  "tab.activity": "Movimentos", "tab.plan": "Plano", "tab.add": "Adicionar", "nav.back": "Voltar",
+  "tab.activity": "Transações", "tab.plan": "Plano", "tab.add": "Adicionar", "nav.back": "Voltar",
   "cat.debt": "Dívidas",
   "entry.expense": "Gasto", "entry.income": "Receita", "sheet.type": "Gasto ou receita",
   "sheet.addIncome": "Adicionar receita", "sheet.editIncome": "Editar receita", "sheet.source": "Origem", "sheet.deleteIncome": "Apagar receita",
