@@ -4,13 +4,14 @@ A simple expense tracker you install on your phone's home screen. It works offli
 
 ## Features
 
-- Add an expense in a few taps: amount, category, note, date, and how you paid
-- Tap any expense to edit or delete it (with Undo)
-- A monthly total compared with the previous month
-- A monthly budget with a progress bar and a "you can spend about X a day" guide
-- Daily spending bars and a breakdown by category (tap a category to filter)
-- Search, and browse past months
-- Back up to a `.json` file, restore from it, or export a `.csv` spreadsheet
+- **Bottom tabs:** Home, Expenses, Reports and Settings, with a big **+** button to add an expense
+- **Home:** the month's total, a comparison with last month, budget progress, highlights, spending by category and recent expenses
+- **Highlights:** your projected total for the month, your biggest expense, top category, biggest change from last month, most frequent purchase, busiest day of the week, no-spend days and category budget warnings
+- **Reports:** week, month and year views with tap-to-read bar charts, an 8-week trend, stats and category trends over the year
+- **Custom categories:** add, rename, recolor or delete categories, and give each its own monthly budget
+- **English and Portuguese (Brazil):** switch in Settings
+- Search and filter expenses, edit or delete with Undo
+- Back up to `.json`, restore, or export a `.csv` spreadsheet
 - Works with no internet connection once it has been opened
 
 ## Put it online (GitHub Pages, free)
@@ -43,7 +44,11 @@ After changing any file, raise `VERSION` in `sw.js` (for example `1.0.0` → `1.
 | --- | --- |
 | `index.html` | Page layout |
 | `styles.css` | Look and feel, with light and dark themes |
-| `app.js` | All app logic, including storage, backup and export |
+| `js/app.js` | Screens, forms and wiring |
+| `js/store.js` | Data, storage, money and date helpers |
+| `js/insights.js` | Highlights about your spending |
+| `js/charts.js` | Bar charts |
+| `js/i18n.js` | English and Portuguese text |
 | `sw.js` | Service worker that makes the app work offline |
 | `manifest.webmanifest` | App name, icons and home-screen settings |
 | `icons/` | Home-screen and browser icons |

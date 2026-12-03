@@ -15,168 +15,132 @@
 <meta name="apple-mobile-web-app-title" content="Ledger">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="styles.css">
-<script src="app.js" defer></script>
+<script type="module" src="js/app.js"></script>
 </head>
 <body>
 
 <header class="appbar">
-  <div class="appbar-in">
-    <button id="prevM" class="icon-btn" type="button" aria-label="Previous month">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-    </button>
-    <h1><button id="monthBtn" class="month-btn" type="button">—</button></h1>
-    <button id="nextM" class="icon-btn" type="button" aria-label="Next month">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-    </button>
-    <span class="spacer"></span>
-    <button id="openSettings" class="icon-btn" type="button" aria-label="Settings and backup">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-    </button>
-  </div>
+  <div class="appbar-in" id="appbarIn"></div>
 </header>
 
-<main class="wrap">
+<div class="wrap notices">
   <div id="updateBar" class="card notice" hidden>
-    <span>A new version of Pocket Ledger is ready.</span>
-    <button id="updateBtn" class="pill-btn" type="button">Reload</button>
+    <span data-i18n="update.text">A new version of Pocket Ledger is ready.</span>
+    <button id="updateBtn" class="pill-btn" type="button" data-i18n="update.reload">Reload</button>
   </div>
-
   <div id="installCard" class="card notice" hidden>
     <span id="installText"></span>
     <div class="notice-actions">
-      <button id="installBtn" class="pill-btn" type="button" hidden>Install</button>
-      <button id="installDismiss" class="text-btn" type="button">Not now</button>
+      <button id="installBtn" class="pill-btn" type="button" data-i18n="install.install" hidden>Install</button>
+      <button id="installDismiss" class="text-btn" type="button" data-i18n="install.notNow">Not now</button>
     </div>
   </div>
+</div>
 
-  <section class="card summary" aria-label="Month summary">
-    <span class="eyebrow" id="spentLabel">Spent this month</span>
-    <span class="total num" id="total">—</span>
-    <span class="sub" id="countLine"></span>
-
-    <div class="budget">
-      <div class="budget-row">
-        <span id="budgetText">No monthly budget</span>
-        <button id="budgetLink" class="text-btn" type="button">Set budget</button>
-      </div>
-      <div class="budgetbar" id="budgetBar" hidden><i></i></div>
-      <span class="sub" id="allowance" hidden></span>
-    </div>
-
-    <div class="spark-wrap">
-      <div class="spark" id="spark" aria-hidden="true"></div>
-      <div class="spark-axis"><span>1</span><span id="lastDay">30</span></div>
-    </div>
-  </section>
-
-  <section class="card" aria-labelledby="catH">
-    <h2 id="catH">Where it went</h2>
-    <div class="stack" id="stack"></div>
-    <div class="cats" id="cats"></div>
-  </section>
-
-  <section class="card" aria-labelledby="ledH">
-    <div class="ledger-head">
-      <h2 id="ledH">Expenses</h2>
-      <input id="search" type="search" placeholder="Search" aria-label="Search expenses" autocomplete="off">
-    </div>
-    <div id="ledger"></div>
-  </section>
+<main class="wrap views">
+  <div id="view-home" class="view"></div>
+  <div id="view-expenses" class="view" hidden></div>
+  <div id="view-reports" class="view" hidden></div>
+  <div id="view-settings" class="view" hidden></div>
 </main>
 
-<button id="fab" class="fab" type="button">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-  Add expense
-</button>
+<nav class="tabbar" data-i18n-aria="tab.nav" aria-label="Sections">
+  <div class="tabbar-in">
+    <a class="tab" href="#home" data-view="home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>
+      <span data-i18n="tab.home">Home</span>
+    </a>
+    <a class="tab" href="#expenses" data-view="expenses">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
+      <span data-i18n="tab.expenses">Expenses</span>
+    </a>
+    <button id="addBtn" class="tab-add" type="button" data-i18n-aria="tab.add" aria-label="Add expense">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <a class="tab" href="#reports" data-view="reports">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>
+      <span data-i18n="tab.reports">Reports</span>
+    </a>
+    <a class="tab" href="#settings" data-view="settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      <span data-i18n="tab.settings">Settings</span>
+    </a>
+  </div>
+</nav>
 
 <div id="toast" class="toast" role="status" hidden>
   <span id="toastText"></span>
   <button id="toastAction" class="text-btn" type="button" hidden>Undo</button>
 </div>
 
+<input id="restoreInput" class="vh" type="file" accept="application/json,.json" tabindex="-1" aria-hidden="true">
+
 <!-- Add / edit expense -->
 <dialog id="sheet" aria-labelledby="sheetTitle">
   <form id="form" class="sheet-body" novalidate>
     <div class="sheet-head">
       <h2 id="sheetTitle">Add expense</h2>
-      <button id="closeSheet" class="icon-btn" type="button" aria-label="Close">
+      <button id="closeSheet" class="icon-btn" type="button" data-i18n-aria="action.close" aria-label="Close">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-
     <div class="field">
-      <label for="amount">Amount</label>
+      <label for="amount" data-i18n="sheet.amount">Amount</label>
       <div class="amount-wrap">
         <span id="curSym" aria-hidden="true">$</span>
         <input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" enterkeyhint="done">
       </div>
     </div>
-
     <div class="field">
-      <span class="field-label" id="catLabel">Category</span>
+      <span class="field-label" id="catLabel" data-i18n="sheet.category">Category</span>
       <div class="chips" id="catChips" role="radiogroup" aria-labelledby="catLabel"></div>
     </div>
-
     <div class="field">
-      <label for="note">What was it?</label>
-      <input id="note" type="text" maxlength="120" placeholder="Lunch, bus fare, phone bill…" autocomplete="off">
+      <label for="note" data-i18n="sheet.note">What was it?</label>
+      <input id="note" type="text" maxlength="120" autocomplete="off" data-i18n-ph="sheet.notePh">
     </div>
-
     <div class="row2">
       <div class="field">
-        <label for="date">Date</label>
+        <label for="date" data-i18n="sheet.date">Date</label>
         <input id="date" type="date">
       </div>
       <div class="field">
-        <label for="method">Paid with</label>
+        <label for="method" data-i18n="sheet.method">Paid with</label>
         <select id="method"></select>
       </div>
     </div>
-
     <p id="formMsg" class="formmsg" role="alert"></p>
     <button id="saveBtn" class="primary" type="submit">Add expense</button>
-    <button id="deleteBtn" class="danger-btn" type="button" hidden>Delete expense</button>
+    <button id="deleteBtn" class="danger-btn" type="button" data-i18n="sheet.deleteExpense" hidden>Delete expense</button>
   </form>
 </dialog>
 
-<!-- Settings -->
-<dialog id="settings" aria-labelledby="settingsTitle">
-  <div class="sheet-body">
+<!-- Add / edit category -->
+<dialog id="catSheet" aria-labelledby="catSheetTitle">
+  <form id="catForm" class="sheet-body" novalidate>
     <div class="sheet-head">
-      <h2 id="settingsTitle">Settings</h2>
-      <button id="closeSettings" class="icon-btn" type="button" aria-label="Close">
+      <h2 id="catSheetTitle">New category</h2>
+      <button id="closeCatSheet" class="icon-btn" type="button" data-i18n-aria="action.close" aria-label="Close">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-
-    <div class="row2">
-      <div class="field">
-        <label for="currency">Currency</label>
-        <select id="currency"></select>
-      </div>
-      <div class="field">
-        <label for="budget">Monthly budget</label>
-        <input id="budget" type="text" inputmode="decimal" placeholder="None" autocomplete="off">
-      </div>
+    <div class="field">
+      <label for="catName" data-i18n="sheet.catName">Name</label>
+      <input id="catName" type="text" maxlength="30" autocomplete="off" data-i18n-ph="sheet.catNamePh">
     </div>
-
-    <div class="group">
-      <h3>Your data</h3>
-      <p class="hint">Your expenses are stored only on this device. Back them up now and then, so a cleared browser or a new phone doesn't mean starting over.</p>
-      <p class="hint" id="backupInfo"></p>
-      <button id="backupBtn" class="secondary" type="button">Back up data (.json)</button>
-      <button id="csvBtn" class="secondary" type="button">Export spreadsheet (.csv)</button>
-      <button id="restoreBtn" class="secondary" type="button">Restore from a backup</button>
-      <input id="restoreInput" class="vh" type="file" accept="application/json,.json" tabindex="-1" aria-hidden="true">
+    <div class="field">
+      <span class="field-label" id="swatchLabel" data-i18n="sheet.catColor">Color</span>
+      <div class="swatches" id="swatches" role="radiogroup" aria-labelledby="swatchLabel"></div>
     </div>
-
-    <div class="group">
-      <h3>Start over</h3>
-      <button id="wipeBtn" class="danger-btn outline" type="button">Delete all data</button>
+    <div class="field">
+      <label for="catBudget" data-i18n="sheet.catBudget">Monthly budget for this category</label>
+      <input id="catBudget" type="text" inputmode="decimal" autocomplete="off" data-i18n-ph="sheet.catBudgetPh">
     </div>
-
-    <p class="hint small" id="storageInfo"></p>
-  </div>
+    <p id="catOtherNote" class="hint" data-i18n="sheet.otherNote" hidden></p>
+    <p id="catMsg" class="formmsg" role="alert"></p>
+    <button class="primary" type="submit" data-i18n="action.save">Save</button>
+    <button id="catDeleteBtn" class="danger-btn" type="button" hidden>Delete category</button>
+  </form>
 </dialog>
 
 </body>
