@@ -1,6 +1,6 @@
 /* Pocket Ledger service worker: keeps the app working offline.
    When you change any app file, bump VERSION so phones pick up the update. */
-const VERSION = "2.0.0";
+const VERSION = "3.0.0";
 const CACHE = `pocket-ledger-${VERSION}`;
 const ASSETS = [
   "./",
@@ -11,6 +11,8 @@ const ASSETS = [
   "./js/i18n.js",
   "./js/charts.js",
   "./js/insights.js",
+  "./js/finance.js",
+  "./js/lock.js",
   "./manifest.webmanifest",
   "./icons/favicon.svg",
   "./icons/icon-192.png",

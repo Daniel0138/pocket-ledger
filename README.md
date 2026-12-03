@@ -4,7 +4,13 @@ A simple expense tracker you install on your phone's home screen. It works offli
 
 ## Features
 
-- **Bottom tabs:** Home, Expenses, Reports and Settings, with a big **+** button to add an expense
+- **Bottom tabs:** Home, Activity, Reports and Plan, with a big **+** button to add an expense or income. Settings is behind the gear icon
+- **Income & balance:** record salary and other income; Home shows what came in and what's left
+- **Financial health score (0–100):** five factors worth 20 points each, from the last 90 days: savings rate, debt-to-income (from the *Debt payments* category), budget adherence, emergency fund coverage and spending consistency, each with a tip
+- **Savings goals:** target, optional date, monthly amount needed, add or take out money; mark one as your emergency fund
+- **Recurring items:** rent, subscriptions or salary added automatically every week, month or year
+- **Quick add:** one-tap chips for things you buy often, and the category is suggested as you type
+- **Safety:** optional 4-digit PIN lock and a reminder to back up
 - **Home:** the month's total, a comparison with last month, budget progress, highlights, spending by category and recent expenses
 - **Highlights:** your projected total for the month, your biggest expense, top category, biggest change from last month, most frequent purchase, busiest day of the week, no-spend days and category budget warnings
 - **Reports:** week, month and year views with tap-to-read bar charts, an 8-week trend, stats and category trends over the year
@@ -47,6 +53,8 @@ After changing any file, raise `VERSION` in `sw.js` (for example `1.0.0` → `1.
 | `js/app.js` | Screens, forms and wiring |
 | `js/store.js` | Data, storage, money and date helpers |
 | `js/insights.js` | Highlights about your spending |
+| `js/finance.js` | Recurring items, goals and the health score |
+| `js/lock.js` | Optional PIN lock |
 | `js/charts.js` | Bar charts |
 | `js/i18n.js` | English and Portuguese text |
 | `sw.js` | Service worker that makes the app work offline |

@@ -39,8 +39,9 @@
 
 <main class="wrap views">
   <div id="view-home" class="view"></div>
-  <div id="view-expenses" class="view" hidden></div>
+  <div id="view-activity" class="view" hidden></div>
   <div id="view-reports" class="view" hidden></div>
+  <div id="view-plan" class="view" hidden></div>
   <div id="view-settings" class="view" hidden></div>
 </main>
 
@@ -50,20 +51,20 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>
       <span data-i18n="tab.home">Home</span>
     </a>
-    <a class="tab" href="#expenses" data-view="expenses">
+    <a class="tab" href="#activity" data-view="activity">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
-      <span data-i18n="tab.expenses">Expenses</span>
+      <span data-i18n="tab.activity">Activity</span>
     </a>
-    <button id="addBtn" class="tab-add" type="button" data-i18n-aria="tab.add" aria-label="Add expense">
+    <button id="addBtn" class="tab-add" type="button" data-i18n-aria="tab.add" aria-label="Add">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
     </button>
     <a class="tab" href="#reports" data-view="reports">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>
       <span data-i18n="tab.reports">Reports</span>
     </a>
-    <a class="tab" href="#settings" data-view="settings">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-      <span data-i18n="tab.settings">Settings</span>
+    <a class="tab" href="#plan" data-view="plan">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01"/></svg>
+      <span data-i18n="tab.plan">Plan</span>
     </a>
   </div>
 </nav>
@@ -84,6 +85,8 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
+    <div class="segmented" id="entryType" role="tablist" data-i18n-aria="sheet.type"></div>
+    <div id="quickAdd" class="field quick-add" hidden></div>
     <div class="field">
       <label for="amount" data-i18n="sheet.amount">Amount</label>
       <div class="amount-wrap">
@@ -92,19 +95,20 @@
       </div>
     </div>
     <div class="field">
-      <span class="field-label" id="catLabel" data-i18n="sheet.category">Category</span>
-      <div class="chips" id="catChips" role="radiogroup" aria-labelledby="catLabel"></div>
+      <span class="field-label" id="chipsLabel">Category</span>
+      <div class="chips" id="catChips" role="radiogroup" aria-labelledby="chipsLabel"></div>
     </div>
     <div class="field">
       <label for="note" data-i18n="sheet.note">What was it?</label>
-      <input id="note" type="text" maxlength="120" autocomplete="off" data-i18n-ph="sheet.notePh">
+      <input id="note" type="text" maxlength="120" autocomplete="off" list="noteList" data-i18n-ph="sheet.notePh">
+      <datalist id="noteList"></datalist>
     </div>
     <div class="row2">
       <div class="field">
         <label for="date" data-i18n="sheet.date">Date</label>
         <input id="date" type="date">
       </div>
-      <div class="field">
+      <div class="field" id="methodField">
         <label for="method" data-i18n="sheet.method">Paid with</label>
         <select id="method"></select>
       </div>
@@ -137,9 +141,102 @@
       <input id="catBudget" type="text" inputmode="decimal" autocomplete="off" data-i18n-ph="sheet.catBudgetPh">
     </div>
     <p id="catOtherNote" class="hint" data-i18n="sheet.otherNote" hidden></p>
+    <p id="catDebtNote" class="hint" data-i18n="sheet.debtNote" hidden></p>
     <p id="catMsg" class="formmsg" role="alert"></p>
     <button class="primary" type="submit" data-i18n="action.save">Save</button>
     <button id="catDeleteBtn" class="danger-btn" type="button" hidden>Delete category</button>
+  </form>
+</dialog>
+
+<!-- Add / edit savings goal -->
+<dialog id="goalSheet" aria-labelledby="goalSheetTitle">
+  <form id="goalForm" class="sheet-body" novalidate>
+    <div class="sheet-head">
+      <h2 id="goalSheetTitle">New goal</h2>
+      <button id="closeGoalSheet" class="icon-btn" type="button" data-i18n-aria="action.close" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="goalMoney" class="goal-money" hidden>
+      <p id="goalSavedText" class="sub"></p>
+      <div class="field">
+        <label for="goalAmount" data-i18n="goal.amount">Amount</label>
+        <input id="goalAmount" type="text" inputmode="decimal" autocomplete="off">
+      </div>
+      <div class="row2">
+        <button id="goalAddMoney" class="secondary" type="button" data-i18n="goal.addMoney">Add money</button>
+        <button id="goalWithdraw" class="secondary" type="button" data-i18n="goal.withdraw">Take out</button>
+      </div>
+      <ul id="goalHistory" class="history"></ul>
+    </div>
+    <div class="field">
+      <label for="goalName" data-i18n="goal.name">Goal name</label>
+      <input id="goalName" type="text" maxlength="40" autocomplete="off" data-i18n-ph="goal.namePh">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="goalTarget" data-i18n="goal.target">Target amount</label>
+        <input id="goalTarget" type="text" inputmode="decimal" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="goalDeadline" data-i18n="goal.deadline">Reach by (optional)</label>
+        <input id="goalDeadline" type="date">
+      </div>
+    </div>
+    <label class="check"><input id="goalEmergency" type="checkbox"> <span data-i18n="goal.isEmergency">This is my emergency fund</span></label>
+    <div class="field">
+      <span class="field-label" id="goalSwatchLabel" data-i18n="sheet.catColor">Color</span>
+      <div class="swatches" id="goalSwatches" role="radiogroup" aria-labelledby="goalSwatchLabel"></div>
+    </div>
+    <p id="goalMsg" class="formmsg" role="alert"></p>
+    <button class="primary" type="submit" data-i18n="action.save">Save</button>
+    <button id="goalDeleteBtn" class="danger-btn" type="button" data-i18n="goal.delete" hidden>Delete goal</button>
+  </form>
+</dialog>
+
+<!-- Add / edit recurring item -->
+<dialog id="recSheet" aria-labelledby="recSheetTitle">
+  <form id="recForm" class="sheet-body" novalidate>
+    <div class="sheet-head">
+      <h2 id="recSheetTitle">New recurring item</h2>
+      <button id="closeRecSheet" class="icon-btn" type="button" data-i18n-aria="action.close" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="segmented" id="recType" role="tablist" data-i18n-aria="sheet.type"></div>
+    <div class="field">
+      <label for="recAmount" data-i18n="sheet.amount">Amount</label>
+      <div class="amount-wrap">
+        <span id="recCurSym" aria-hidden="true">$</span>
+        <input id="recAmount" type="text" inputmode="decimal" autocomplete="off">
+      </div>
+    </div>
+    <div class="field">
+      <span class="field-label" id="recChipsLabel">Category</span>
+      <div class="chips" id="recChips" role="radiogroup" aria-labelledby="recChipsLabel"></div>
+    </div>
+    <div class="field">
+      <label for="recNote" data-i18n="sheet.note">What was it?</label>
+      <input id="recNote" type="text" maxlength="120" autocomplete="off" data-i18n-ph="rec.notePh">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="recFreq" data-i18n="rec.freq">Repeats</label>
+        <select id="recFreq"></select>
+      </div>
+      <div class="field">
+        <label for="recStart" data-i18n="rec.start">First date</label>
+        <input id="recStart" type="date">
+      </div>
+    </div>
+    <div class="field" id="recMethodField">
+      <label for="recMethod" data-i18n="sheet.method">Paid with</label>
+      <select id="recMethod"></select>
+    </div>
+    <p id="recHint" class="hint"></p>
+    <p id="recMsg" class="formmsg" role="alert"></p>
+    <button class="primary" type="submit" data-i18n="action.save">Save</button>
+    <button id="recDeleteBtn" class="danger-btn" type="button" data-i18n="rec.delete" hidden>Delete</button>
   </form>
 </dialog>
 

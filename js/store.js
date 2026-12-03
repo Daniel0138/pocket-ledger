@@ -17,9 +17,13 @@ export const DEFAULT_CATEGORIES = [
   { id: "fun", color: "c5" },
   { id: "shopping", color: "c6" },
   { id: "travel", color: "c9" },
+  { id: "debt", color: "c10" },
   { id: "other", color: "c11" },
 ];
 export const OTHER = "other";
+export const DEBT = "debt";
+export const INCOME_SOURCES = ["salary", "freelance", "benefits", "investments", "gift", "other"];
+export const FREQUENCIES = ["weekly", "monthly", "yearly"];
 
 export const METHODS = ["card", "cash", "transfer", "other"];
 const V1_METHODS = { "Card": "card", "Cash": "cash", "Pix / Transfer": "transfer", "Other": "other" };
@@ -97,10 +101,16 @@ export const guessWeekStart = () => (["US", "BR", "CA", "MX", "JP", "IL", "IN", 
 
 function emptyData() {
   return {
-    version: 2,
+    version: 3,
     expenses: [],
+    income: [],
+    recurring: [],
+    goals: [],
     categories: DEFAULT_CATEGORIES.map((c) => ({ id: c.id, key: c.id, name: "", color: c.color, budgetCents: 0 })),
-    settings: { currency: guessCurrency(), budgetCents: 0, lastBackupAt: 0, lang: guessLang(), weekStart: guessWeekStart() },
+    settings: {
+      currency: guessCurrency(), budgetCents: 0, lastBackupAt: 0, lang: guessLang(), weekStart: guessWeekStart(),
+      backupEvery: 30, emergencyMonths: 6,
+    },
   };
 }
 
@@ -133,6 +143,58 @@ function cleanExpense(x, catIds) {
     date,
     method: METHODS.includes(x.method) ? x.method : (V1_METHODS[x.method] || "other"),
     createdAt: Number(x.createdAt) || Date.now(),
+    recurringId: typeof x.recurringId === "string" ? x.recurringId.slice(0, 64) : null,
+  };
+}
+
+const isISO = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const posCents = (v) => (Number(v) > 0 ? Math.round(Number(v)) : 0);
+
+function cleanIncome(x) {
+  if (!x || typeof x !== "object" || !isISO(x.date) || !posCents(x.cents)) return null;
+  return {
+    id: typeof x.id === "string" && x.id ? x.id.slice(0, 64) : uid(),
+    cents: posCents(x.cents),
+    source: INCOME_SOURCES.includes(x.source) ? x.source : "other",
+    note: String(x.note ?? "").slice(0, 120),
+    date: x.date,
+    createdAt: Number(x.createdAt) || Date.now(),
+    recurringId: typeof x.recurringId === "string" ? x.recurringId.slice(0, 64) : null,
+  };
+}
+
+function cleanRecurring(r, catIds) {
+  if (!r || typeof r !== "object" || !isISO(r.startDate) || !posCents(r.cents)) return null;
+  const type = r.type === "income" ? "income" : "expense";
+  return {
+    id: typeof r.id === "string" && r.id ? r.id.slice(0, 64) : uid(),
+    type,
+    cents: posCents(r.cents),
+    categoryId: type === "expense" ? (catIds.has(r.categoryId) ? r.categoryId : OTHER) : null,
+    source: type === "income" ? (INCOME_SOURCES.includes(r.source) ? r.source : "other") : null,
+    note: String(r.note ?? "").slice(0, 120),
+    method: METHODS.includes(r.method) ? r.method : "other",
+    freq: FREQUENCIES.includes(r.freq) ? r.freq : "monthly",
+    startDate: r.startDate,
+    lastRun: isISO(r.lastRun) ? r.lastRun : "",
+  };
+}
+
+function cleanGoal(g) {
+  if (!g || typeof g !== "object") return null;
+  const name = String(g.name ?? "").trim().slice(0, 40);
+  if (!name || !posCents(g.targetCents)) return null;
+  return {
+    id: typeof g.id === "string" && g.id ? g.id.slice(0, 64) : uid(),
+    name,
+    targetCents: posCents(g.targetCents),
+    deadline: isISO(g.deadline) ? g.deadline : "",
+    color: PALETTE.includes(g.color) ? g.color : "c3",
+    emergency: !!g.emergency,
+    contributions: Array.isArray(g.contributions) ? g.contributions
+      .filter((c) => c && isISO(c.date) && Number.isFinite(Number(c.cents)) && Number(c.cents) !== 0)
+      .map((c) => ({ id: typeof c.id === "string" ? c.id.slice(0, 64) : uid(), date: c.date, cents: Math.round(Number(c.cents)) })) : [],
+    createdAt: Number(g.createdAt) || Date.now(),
   };
 }
 
@@ -142,17 +204,27 @@ export function normalize(d) {
     const seen = new Set();
     out.categories = d.categories.map(cleanCategory).filter((c) => c && !seen.has(c.id) && seen.add(c.id));
   }
+  // version 3 adds a "Debt payments" category for the health score
+  if ((!d || !(d.version >= 3)) && !out.categories.some((c) => c.id === DEBT)) {
+    const idx = out.categories.findIndex((c) => c.id === OTHER);
+    out.categories.splice(idx === -1 ? out.categories.length : idx, 0, { id: DEBT, key: DEBT, name: "", color: "c10", budgetCents: 0 });
+  }
   if (!out.categories.some((c) => c.id === OTHER)) {
     out.categories.push({ id: OTHER, key: OTHER, name: "", color: "c11", budgetCents: 0 });
   }
   const catIds = new Set(out.categories.map((c) => c.id));
   if (d && Array.isArray(d.expenses)) out.expenses = d.expenses.map((x) => cleanExpense(x, catIds)).filter(Boolean);
+  if (d && Array.isArray(d.income)) out.income = d.income.map(cleanIncome).filter(Boolean);
+  if (d && Array.isArray(d.recurring)) out.recurring = d.recurring.map((r) => cleanRecurring(r, catIds)).filter(Boolean);
+  if (d && Array.isArray(d.goals)) out.goals = d.goals.map(cleanGoal).filter(Boolean);
   const s = (d && d.settings) || {};
   if (CURRENCIES.includes(s.currency)) out.settings.currency = s.currency;
   if (Number(s.budgetCents) > 0) out.settings.budgetCents = Math.round(Number(s.budgetCents));
   if (Number(s.lastBackupAt) > 0) out.settings.lastBackupAt = Number(s.lastBackupAt);
   if (s.lang === "en" || s.lang === "pt") out.settings.lang = s.lang;
   if (s.weekStart === 0 || s.weekStart === 1) out.settings.weekStart = s.weekStart;
+  if ([0, 7, 14, 30].includes(s.backupEvery)) out.settings.backupEvery = s.backupEvery;
+  if ([3, 6, 12].includes(s.emergencyMonths)) out.settings.emergencyMonths = s.emergencyMonths;
   return out;
 }
 
@@ -205,6 +277,9 @@ export function nextFreeColor() {
 export const sum = (xs) => xs.reduce((s, x) => s + x.cents, 0);
 export const inMonth = (m) => store.data.expenses.filter((x) => x.date.slice(0, 7) === m);
 export const inRange = (from, to) => store.data.expenses.filter((x) => x.date >= from && x.date <= to);
+export const incomeInMonth = (m) => store.data.income.filter((x) => x.date.slice(0, 7) === m);
+export const incomeInRange = (from, to) => store.data.income.filter((x) => x.date >= from && x.date <= to);
+export const goalSaved = (g) => g.contributions.reduce((s, c) => s + c.cents, 0);
 
 export function byCategory(items) {
   const map = new Map();
