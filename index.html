@@ -41,30 +41,33 @@
   <div id="view-home" class="view"></div>
   <div id="view-activity" class="view" hidden></div>
   <div id="view-reports" class="view" hidden></div>
-  <div id="view-plan" class="view" hidden></div>
+  <div id="view-menu" class="view" hidden></div>
+  <div id="view-budgets" class="view" hidden></div>
+  <div id="view-accounts" class="view" hidden></div>
+  <div id="view-intelligence" class="view" hidden></div>
   <div id="view-settings" class="view" hidden></div>
 </main>
 
 <nav class="tabbar" data-i18n-aria="tab.nav" aria-label="Sections">
   <div class="tabbar-in">
     <a class="tab" href="#home" data-view="home">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>
-      <span data-i18n="tab.home">Home</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h6a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3h6a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 12h6a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM4 16h6a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z"/></svg>
+      <span data-i18n="tab.home">Dashboard</span>
     </a>
     <a class="tab" href="#activity" data-view="activity">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3L4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/></svg>
       <span data-i18n="tab.activity">Transactions</span>
     </a>
     <button id="addBtn" class="tab-add" type="button" data-i18n-aria="tab.add" aria-label="Add">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
     </button>
     <a class="tab" href="#reports" data-view="reports">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-3M8 21v-6M12 21v-4M16 21v-7M20 21v-10M3 12l5-5 4 3 8-7M16 3h4v4"/></svg>
       <span data-i18n="tab.reports">Analytics</span>
     </a>
-    <a class="tab" href="#plan" data-view="plan">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01"/></svg>
-      <span data-i18n="tab.plan">Plan</span>
+    <a class="tab" href="#menu" data-view="menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span data-i18n="tab.menu">Menu</span>
     </a>
   </div>
 </nav>
@@ -94,9 +97,19 @@
         <input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" enterkeyhint="done">
       </div>
     </div>
-    <div class="field">
+    <div class="field" id="chipsField">
       <span class="field-label" id="chipsLabel">Category</span>
       <div class="chips" id="catChips" role="radiogroup" aria-labelledby="chipsLabel"></div>
+    </div>
+    <div class="row2" id="transferFields" hidden>
+      <div class="field">
+        <label for="fromAcct" data-i18n="transfer.from">From</label>
+        <select id="fromAcct"></select>
+      </div>
+      <div class="field">
+        <label for="toAcct" data-i18n="transfer.to">To</label>
+        <select id="toAcct"></select>
+      </div>
     </div>
     <div class="field">
       <label for="note" data-i18n="sheet.note">What was it?</label>
@@ -112,6 +125,10 @@
         <label for="method" data-i18n="sheet.method">Paid with</label>
         <select id="method"></select>
       </div>
+    </div>
+    <div class="field" id="accountField" hidden>
+      <label for="account" data-i18n="sheet.account">Account</label>
+      <select id="account"></select>
     </div>
     <p id="formMsg" class="formmsg" role="alert"></p>
     <button id="saveBtn" class="primary" type="submit">Add expense</button>
@@ -233,10 +250,46 @@
       <label for="recMethod" data-i18n="sheet.method">Paid with</label>
       <select id="recMethod"></select>
     </div>
+    <div class="field" id="recAccountField" hidden>
+      <label for="recAccount" data-i18n="sheet.account">Account</label>
+      <select id="recAccount"></select>
+    </div>
     <p id="recHint" class="hint"></p>
     <p id="recMsg" class="formmsg" role="alert"></p>
     <button class="primary" type="submit" data-i18n="action.save">Save</button>
     <button id="recDeleteBtn" class="danger-btn" type="button" data-i18n="rec.delete" hidden>Delete</button>
+  </form>
+</dialog>
+
+<!-- Add / edit account -->
+<dialog id="acctSheet" aria-labelledby="acctSheetTitle">
+  <form id="acctForm" class="sheet-body" novalidate>
+    <div class="sheet-head">
+      <h2 id="acctSheetTitle">New account</h2>
+      <button id="closeAcctSheet" class="icon-btn" type="button" data-i18n-aria="action.close" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="field">
+      <label for="acctName" data-i18n="acct.name">Name</label>
+      <input id="acctName" type="text" maxlength="30" autocomplete="off" data-i18n-ph="acct.namePh">
+    </div>
+    <div class="field">
+      <span class="field-label" id="acctTypeLabel" data-i18n="acct.typeLabel">Type</span>
+      <div class="chips" id="acctTypes" role="radiogroup" aria-labelledby="acctTypeLabel"></div>
+    </div>
+    <div class="field">
+      <label for="acctBalance" id="acctBalanceLabel">Balance today</label>
+      <div class="amount-wrap">
+        <span id="acctCurSym" aria-hidden="true">$</span>
+        <input id="acctBalance" type="text" inputmode="decimal" autocomplete="off">
+      </div>
+      <small id="acctBalanceHint" class="hint"></small>
+    </div>
+    <p id="acctMsg" class="formmsg" role="alert"></p>
+    <button class="primary" type="submit" data-i18n="action.save">Save</button>
+    <button id="acctTxBtn" class="secondary" type="button" data-i18n="acct.seeTx" hidden>See transactions</button>
+    <button id="acctDeleteBtn" class="danger-btn" type="button" data-i18n="acct.delete" hidden>Delete account</button>
   </form>
 </dialog>
 

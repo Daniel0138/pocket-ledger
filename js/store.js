@@ -26,6 +26,9 @@ export const INCOME_SOURCES = ["salary", "freelance", "benefits", "investments",
 export const FREQUENCIES = ["weekly", "monthly", "yearly"];
 
 export const METHODS = ["card", "cash", "transfer", "other"];
+/* Account types. Cards are liabilities: their balance is what you owe. */
+export const ACCOUNT_TYPES = ["bank", "cash", "card", "savings", "investment", "asset"];
+export const MAIN_ACCOUNT = "main";
 const V1_METHODS = { "Card": "card", "Cash": "cash", "Pix / Transfer": "transfer", "Other": "other" };
 
 export const CURRENCIES = ["USD", "BRL", "EUR", "GBP", "CAD", "AUD", "MXN", "ARS", "CLP", "COP", "INR", "JPY", "CHF"];
@@ -101,7 +104,9 @@ export const guessWeekStart = () => (["US", "BR", "CA", "MX", "JP", "IL", "IN", 
 
 function emptyData() {
   return {
-    version: 3,
+    version: 4,
+    accounts: [{ id: MAIN_ACCOUNT, name: "", type: "bank", openingCents: 0, createdAt: Date.now() }],
+    transfers: [],
     expenses: [],
     income: [],
     recurring: [],
@@ -126,7 +131,30 @@ function cleanCategory(c) {
   };
 }
 
-function cleanExpense(x, catIds) {
+const idOr = (v, ids, fallback) => (typeof v === "string" && ids.has(v) ? v : fallback);
+
+function cleanAccount(a) {
+  if (!a || typeof a !== "object" || typeof a.id !== "string" || !a.id) return null;
+  return {
+    id: a.id.slice(0, 64),
+    name: String(a.name ?? "").trim().slice(0, 30),
+    type: ACCOUNT_TYPES.includes(a.type) ? a.type : "bank",
+    openingCents: Number.isFinite(Number(a.openingCents)) ? Math.round(Number(a.openingCents)) : 0,
+    createdAt: Number(a.createdAt) || Date.now(),
+  };
+}
+
+function cleanTransfer(x, acctIds) {
+  if (!x || typeof x !== "object" || !isISO(x.date) || !posCents(x.cents)) return null;
+  if (!acctIds.has(x.fromId) || !acctIds.has(x.toId) || x.fromId === x.toId) return null;
+  return {
+    id: typeof x.id === "string" && x.id ? x.id.slice(0, 64) : uid(),
+    cents: posCents(x.cents), fromId: x.fromId, toId: x.toId,
+    note: String(x.note ?? "").slice(0, 120), date: x.date, createdAt: Number(x.createdAt) || Date.now(),
+  };
+}
+
+function cleanExpense(x, catIds, acctIds, defAcct) {
   if (!x || typeof x !== "object") return null;
   const cents = Math.round(Number(x.cents));
   const date = typeof x.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x.date) ? x.date : null;
@@ -144,13 +172,14 @@ function cleanExpense(x, catIds) {
     method: METHODS.includes(x.method) ? x.method : (V1_METHODS[x.method] || "other"),
     createdAt: Number(x.createdAt) || Date.now(),
     recurringId: typeof x.recurringId === "string" ? x.recurringId.slice(0, 64) : null,
+    accountId: idOr(x.accountId, acctIds, defAcct),
   };
 }
 
 const isISO = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const posCents = (v) => (Number(v) > 0 ? Math.round(Number(v)) : 0);
 
-function cleanIncome(x) {
+function cleanIncome(x, acctIds, defAcct) {
   if (!x || typeof x !== "object" || !isISO(x.date) || !posCents(x.cents)) return null;
   return {
     id: typeof x.id === "string" && x.id ? x.id.slice(0, 64) : uid(),
@@ -160,10 +189,11 @@ function cleanIncome(x) {
     date: x.date,
     createdAt: Number(x.createdAt) || Date.now(),
     recurringId: typeof x.recurringId === "string" ? x.recurringId.slice(0, 64) : null,
+    accountId: idOr(x.accountId, acctIds, defAcct),
   };
 }
 
-function cleanRecurring(r, catIds) {
+function cleanRecurring(r, catIds, acctIds, defAcct) {
   if (!r || typeof r !== "object" || !isISO(r.startDate) || !posCents(r.cents)) return null;
   const type = r.type === "income" ? "income" : "expense";
   return {
@@ -177,6 +207,7 @@ function cleanRecurring(r, catIds) {
     freq: FREQUENCIES.includes(r.freq) ? r.freq : "monthly",
     startDate: r.startDate,
     lastRun: isISO(r.lastRun) ? r.lastRun : "",
+    accountId: idOr(r.accountId, acctIds, defAcct),
   };
 }
 
@@ -213,9 +244,18 @@ export function normalize(d) {
     out.categories.push({ id: OTHER, key: OTHER, name: "", color: "c11", budgetCents: 0 });
   }
   const catIds = new Set(out.categories.map((c) => c.id));
-  if (d && Array.isArray(d.expenses)) out.expenses = d.expenses.map((x) => cleanExpense(x, catIds)).filter(Boolean);
-  if (d && Array.isArray(d.income)) out.income = d.income.map(cleanIncome).filter(Boolean);
-  if (d && Array.isArray(d.recurring)) out.recurring = d.recurring.map((r) => cleanRecurring(r, catIds)).filter(Boolean);
+  // version 4 adds accounts; older data goes into one "Main account"
+  if (d && Array.isArray(d.accounts) && d.accounts.length) {
+    const seen = new Set();
+    const list = d.accounts.map(cleanAccount).filter((a) => a && !seen.has(a.id) && seen.add(a.id));
+    if (list.length) out.accounts = list;
+  }
+  const acctIds = new Set(out.accounts.map((a) => a.id));
+  const defAcct = out.accounts[0].id;
+  if (d && Array.isArray(d.transfers)) out.transfers = d.transfers.map((x) => cleanTransfer(x, acctIds)).filter(Boolean);
+  if (d && Array.isArray(d.expenses)) out.expenses = d.expenses.map((x) => cleanExpense(x, catIds, acctIds, defAcct)).filter(Boolean);
+  if (d && Array.isArray(d.income)) out.income = d.income.map((x) => cleanIncome(x, acctIds, defAcct)).filter(Boolean);
+  if (d && Array.isArray(d.recurring)) out.recurring = d.recurring.map((r) => cleanRecurring(r, catIds, acctIds, defAcct)).filter(Boolean);
   if (d && Array.isArray(d.goals)) out.goals = d.goals.map(cleanGoal).filter(Boolean);
   const s = (d && d.settings) || {};
   if (CURRENCIES.includes(s.currency)) out.settings.currency = s.currency;
@@ -279,6 +319,32 @@ export const inMonth = (m) => store.data.expenses.filter((x) => x.date.slice(0, 
 export const inRange = (from, to) => store.data.expenses.filter((x) => x.date >= from && x.date <= to);
 export const incomeInMonth = (m) => store.data.income.filter((x) => x.date.slice(0, 7) === m);
 export const incomeInRange = (from, to) => store.data.income.filter((x) => x.date >= from && x.date <= to);
+export const transfersInMonth = (m) => store.data.transfers.filter((x) => x.date.slice(0, 7) === m);
+
+/* ---------------- accounts ---------------- */
+
+export const account = (id) => store.data.accounts.find((a) => a.id === id) || store.data.accounts[0];
+export const acctName = (a) => (a ? (a.name || (a.id === MAIN_ACCOUNT ? t("acct.main") : t(`acct.type.${a.type}`))) : "");
+export const acctNameById = (id) => acctName(account(id));
+export const isLiability = (a) => a.type === "card";
+
+/* Money moving through an account up to a date (inclusive): income in, expenses out, transfers both ways. */
+export function accountFlow(id, upTo = "9999-12-31") {
+  const d = store.data;
+  let v = 0;
+  d.income.forEach((x) => { if (x.accountId === id && x.date <= upTo) v += x.cents; });
+  d.expenses.forEach((x) => { if (x.accountId === id && x.date <= upTo) v -= x.cents; });
+  d.transfers.forEach((x) => {
+    if (x.date > upTo) return;
+    if (x.toId === id) v += x.cents;
+    if (x.fromId === id) v -= x.cents;
+  });
+  return v;
+}
+/* Balance = starting balance + flow. For a card a negative balance is money owed. */
+export const accountBalance = (a, upTo) => a.openingCents + accountFlow(a.id, upTo);
+export const netWorth = (upTo) => store.data.accounts.reduce((s, a) => s + accountBalance(a, upTo), 0);
+
 export const goalSaved = (g) => g.contributions.reduce((s, c) => s + c.cents, 0);
 
 export function byCategory(items) {

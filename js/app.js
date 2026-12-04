@@ -6,8 +6,10 @@ import { monthInsights } from "./insights.js";
 import * as F from "./finance.js";
 import * as Lock from "./lock.js";
 
-const APP_VERSION = "3.1.0";
-const VIEWS = ["home", "activity", "reports", "plan", "settings"];
+const APP_VERSION = "4.0.0";
+const VIEWS = ["home", "activity", "reports", "menu", "budgets", "accounts", "intelligence", "settings"];
+const ALIASES = { expenses: "activity", plan: "intelligence", dashboard: "home", transactions: "activity", analytics: "reports" };
+const SUBPAGES = ["budgets", "accounts", "intelligence", "settings"];
 const $ = (id) => document.getElementById(id);
 
 /* Small DOM builder. Text always goes in as text, never as HTML. */
@@ -42,6 +44,22 @@ const ICONS = {
   shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", backup: "M12 3v12M7 10l5 5 5-5M4 21h16",
   goal: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
   bolt: "M13 2L4 14h7l-1 8 9-12h-7z",
+  // sections (same shapes as the tab bar)
+  dashboard: "M4 3h6a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3h6a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 12h6a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM4 16h6a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z",
+  transactions: "M8 3L4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4",
+  analytics: "M4 21v-3M8 21v-6M12 21v-4M16 21v-7M20 21v-10M3 12l5-5 4 3 8-7M16 3h4v4",
+  budgets: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20zM12 6a6 6 0 1 0 0 12 6 6 0 1 0 0-12zM12 10a2 2 0 1 0 0 4 2 2 0 1 0 0-4z",
+  accounts: "M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4",
+  intelligence: "M12 5a3 3 0 1 0-6 .1 4 4 0 0 0-2.5 5.8 4 4 0 0 0 .6 6.6A4 4 0 1 0 12 18zM9 13a4.5 4.5 0 0 0 3-4M6 5.1a3 3 0 0 0 .4 1.4M3.5 10.9a4 4 0 0 1 .6-.4M6 18a4 4 0 0 1-2-.5M12 13h4M12 18h6a2 2 0 0 1 2 2v1M12 8h8M16 8V5a2 2 0 0 1 2-2M16 12.5a.5.5 0 1 0 0 1 .5.5 0 1 0 0-1zM18 2.5a.5.5 0 1 0 0 1 .5.5 0 1 0 0-1zM20 20.5a.5.5 0 1 0 0 1 .5.5 0 1 0 0-1zM20 7.5a.5.5 0 1 0 0 1 .5.5 0 1 0 0-1z",
+  settingsList: "M4 7h10M18 7h2M4 17h4M12 17h8M16 5a2 2 0 1 0 0 4 2 2 0 1 0 0-4zM10 15a2 2 0 1 0 0 4 2 2 0 1 0 0-4z",
+  // account types
+  bank: "M3 21h18M5 21v-9M10 21v-9M14 21v-9M19 21v-9M2 10l10-7 10 7z",
+  cash: "M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5zM6 12h.01M18 12h.01",
+  card: "M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM2 10h20M6 15h4",
+  savings: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20zM12 6v12M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.8 6 4.8 0 1.3-1.3 2.2-3.2 2.2-1.4 0-2.6-.6-3.1-1.7",
+  investment: "M3 17l6-6 4 4 8-8M15 7h6v6",
+  asset: "M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+  transfer: "M8 3L4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4",
 };
 function icon(name) {
   const svg = document.createElementNS(SVGNS, "svg");
@@ -85,6 +103,11 @@ const ui = {
   recType: "expense",
   recCategory: null,
   recSource: "salary",
+  // transactions & accounts
+  txTab: "history",
+  accountFilter: null,
+  editingAcctId: null,
+  acctType: "bank",
 };
 
 function persist() {
@@ -137,12 +160,33 @@ function periodNav(label, onPrev, onNext, onLabel, labelAria) {
 
 const sourceName = (s) => t(`source.${s}`);
 
-/* One row for an expense or an income entry. */
+const isTransfer = (x) => !!x.fromId;
+const isExpense = (x) => !!x.categoryId && !x.fromId;
+const manyAccounts = () => D().accounts.length > 1;
+
+function transferRow(x) {
+  const name = x.note || t("transfer.title");
+  return h("button", {
+    class: "item", type: "button",
+    "aria-label": t("aria.editExpense", { what: name, amount: S.money(x.cents) }),
+    onclick: () => openEntrySheet(x),
+  },
+  h("span", { class: "dot transfer-dot" }),
+  h("span", { class: "what" },
+    h("b", { text: name }),
+    h("small", { text: `${S.acctNameById(x.fromId)} → ${S.acctNameById(x.toId)}` })),
+  h("span", { class: "amt num neutral", text: S.money(x.cents) }));
+}
+
+/* One row for an expense, an income entry or a transfer. */
 function entryRow(x) {
+  if (isTransfer(x)) return transferRow(x);
   const isIncome = !!x.source;
   const c = isIncome ? null : S.category(x.categoryId);
   const name = x.note || (isIncome ? sourceName(x.source) : S.catName(c));
-  const meta = isIncome ? `${t("entry.income")} · ${sourceName(x.source)}` : `${S.catName(c)} · ${t(`method.${x.method}`)}`;
+  const where = manyAccounts() ? S.acctNameById(x.accountId) : null;
+  const meta = isIncome ? [t("entry.income"), sourceName(x.source), where].filter(Boolean).join(" · ")
+    : [S.catName(c), where || t(`method.${x.method}`)].join(" · ");
   return h("button", {
     class: "item", type: "button",
     "aria-label": t("aria.editExpense", { what: name, amount: S.money(x.cents) }),
@@ -163,7 +207,7 @@ function dayGroups(list) {
     const label = date === S.today() ? t("day.today")
       : date === S.addDays(S.today(), -1) ? t("day.yesterday")
         : S.fmtDate(date, { weekday: "short", day: "numeric", month: "short" });
-    const spent = S.sum(xs.filter((x) => !x.source));
+    const spent = S.sum(xs.filter(isExpense));
     frag.append(h("div", { class: "day" },
       h("div", { class: "dayhead" }, h("span", { text: label }), h("span", { class: "num", text: spent ? S.money(spent) : "" })),
       xs.map(entryRow)));
@@ -229,11 +273,20 @@ function statGrid(stats) {
 
 function goToActivity(filter) {
   ui.filter = filter || null;
+  ui.txTab = "history";
   ui.search = "";
   location.hash = "#activity";
 }
 
 /* ---------------- app bar ---------------- */
+
+function backBtn(to) {
+  return h("button", { class: "icon-btn", type: "button", "aria-label": t("nav.back"), onclick: () => {
+    if (to) location.hash = `#${to}`;
+    else if (history.length > 1) history.back();
+    else location.hash = "#home";
+  } }, icon("back"));
+}
 
 function renderAppbar() {
   const bar = $("appbarIn");
@@ -245,10 +298,8 @@ function renderAppbar() {
       () => { ui.month = S.addMonths(ui.month, 1); renderAll(); },
       () => { ui.month = curMonth(); renderAll(); },
       isCur ? S.monthName(ui.month) : t("aria.backToThisMonth", { month: S.monthName(ui.month) })));
-  } else if (ui.view === "settings") {
-    bar.append(h("button", { class: "icon-btn", type: "button", "aria-label": t("nav.back"), onclick: () => { if (history.length > 1) history.back(); else location.hash = "#home"; } }, icon("back")),
-      h("h1", { class: "view-title", text: t("tab.settings") }));
   } else {
+    if (SUBPAGES.includes(ui.view)) bar.append(backBtn(ui.view === "settings" ? null : "menu"));
     bar.append(h("h1", { class: "view-title", text: t(`tab.${ui.view}`) }));
   }
   if (ui.view !== "settings") {
@@ -325,7 +376,7 @@ function renderHome() {
     bBox.append(
       h("div", { class: "budget-row" },
         h("span", { class: state ? `status ${state}` : "", text: left >= 0 ? t("budget.left", { amount: S.money(left), budget: S.money(budget) }) : t("budget.over", { amount: S.money(-left), budget: S.money(budget) }) }),
-        linkBtn(t("action.change"), () => openSettingsAt("budgetInput"))),
+        linkBtn(t("action.change"), () => { location.hash = "#budgets"; })),
       h("div", { class: `budgetbar ${state}` }, h("i", { style: `width:${pct}%` })));
     if (isCur && left > 0) {
       const daysLeft = S.daysIn(m) - dayNow + 1;
@@ -334,21 +385,39 @@ function renderHome() {
   } else {
     bBox.append(h("div", { class: "budget-row" },
       h("span", { class: "sub", text: t("budget.none") }),
-      linkBtn(t("action.setBudget"), () => openSettingsAt("budgetInput"))));
+      linkBtn(t("action.setBudget"), () => { location.hash = "#budgets"; })));
   }
   summary.append(bBox);
   root.append(summary);
 
-  // health score teaser
+  // cash flow
+  root.append(cashflowCard(m));
+
+  // accounts / net worth
+  const worth = S.netWorth();
+  root.append(h("a", { class: "card link-card", href: "#accounts" },
+    h("span", { class: "menu-icon" }, icon("accounts")),
+    h("span", { class: "link-card-text" },
+      h("small", { text: t(manyAccounts() ? "dash.netWorth" : "dash.balance") }),
+      h("b", { class: `num${worth < 0 ? " minus" : ""}`, text: (worth < 0 ? "−" : "") + S.money(Math.abs(worth)) }),
+      h("span", { class: "sub", text: plural(D().accounts.length, "dash.accountsOne", "dash.accountsMany") })),
+    icon("chevR")));
+
+  // intelligence teaser
   const hs = F.healthScore();
-  if (hs.score != null) {
-    root.append(h("a", { class: "card health-mini", href: "#plan" },
-      scoreRing(hs, 56),
-      h("span", { class: "health-mini-text" },
-        h("small", { text: t("health.title") }),
-        h("b", { text: t(`health.level.${hs.level}`) }),
-        h("span", { class: "sub", text: t("health.miniHint") })),
-      icon("chevR")));
+  const recs = F.recommendations();
+  if (hs.score != null || recs.length) {
+    const intel = card(cardHead(t("tab.intelligence"), linkBtn(t("action.seeAll"), () => { location.hash = "#intelligence"; })));
+    if (hs.score != null) {
+      intel.append(h("a", { class: "health-mini", href: "#intelligence" },
+        scoreRing(hs, 56),
+        h("span", { class: "health-mini-text" },
+          h("small", { text: t("health.title") }),
+          h("b", { text: t(`health.level.${hs.level}`) }),
+          h("span", { class: "sub", text: t("health.miniHint") }))));
+    }
+    if (recs.length) intel.append(insightList(recs.slice(0, 2)));
+    root.append(intel);
   }
 
   // highlights
@@ -380,30 +449,45 @@ function renderHome() {
     all.length ? dayGroups(all.slice(0, 5)) : h("p", { class: "empty", text: t("home.recentEmpty", { month: S.monthName(m, { month: "long" }) }) })));
 }
 
-/* ---------------- Activity ---------------- */
+/* ---------------- Transactions ---------------- */
 
 function renderActivity() {
   const root = $("view-activity");
   root.replaceChildren();
+  const seg = h("div", { class: "segmented", role: "tablist", "aria-label": t("tab.activity") });
+  segmented(seg, [["history", t("tx.history")], ["recurring", t("rec.title")]], ui.txTab, (v) => { ui.txTab = v; renderActivity(); });
+  root.append(seg);
+  if (ui.txTab === "recurring") { root.append(recurringCard()); return; }
+
   const items = S.inMonth(ui.month);
   const incomes = S.incomeInMonth(ui.month);
+  const transfers = S.transfersInMonth(ui.month);
   const present = S.byCategory(items).map(([id]) => id);
-  if (ui.filter && ui.filter !== "income" && !present.includes(ui.filter)) present.unshift(ui.filter);
+  if (ui.filter && !["income", "transfer"].includes(ui.filter) && !present.includes(ui.filter)) present.unshift(ui.filter);
 
   const search = h("input", { id: "search", type: "search", placeholder: t("expenses.search"), "aria-label": t("expenses.search"), autocomplete: "off" });
   search.value = ui.search;
   search.addEventListener("input", () => { ui.search = search.value; renderActivityList(); });
 
   const chips = h("div", { class: "filter-chips", role: "group", "aria-label": t("expenses.filter") });
-  const chip = (id, label, color, extraClass) => h("button", {
-    class: `chip ${extraClass || ""}`, type: "button", "aria-pressed": String(ui.filter === id),
+  const chip = (id, label, color) => h("button", {
+    class: "chip", type: "button", "aria-pressed": String(ui.filter === id),
     onclick: () => { ui.filter = ui.filter === id && id ? null : id; renderActivity(); },
   }, color ? dot(color) : null, label);
   chips.append(chip(null, t("expenses.all")));
-  if (incomes.length || ui.filter === "income") chips.append(chip("income", t("entry.income"), "var(--good)"));
+  if (incomes.length || ui.filter === "income") chips.append(chip("income", t("entry.income"), "var(--brand)"));
+  if (transfers.length || ui.filter === "transfer") chips.append(chip("transfer", t("transfer.plural"), "var(--titanium)"));
   present.forEach((id) => chips.append(chip(id, S.catNameById(id), S.catColorById(id))));
 
-  root.append(card(search, chips, h("p", { class: "sub", id: "listSummary" }), h("div", { id: "activityList" })));
+  const top = [search];
+  if (manyAccounts()) {
+    const sel = h("select", { id: "acctFilter", class: "acct-filter", "aria-label": t("sheet.account") });
+    sel.append(new Option(t("tx.allAccounts"), ""));
+    D().accounts.forEach((a) => sel.append(new Option(S.acctName(a), a.id, false, a.id === ui.accountFilter)));
+    sel.addEventListener("change", () => { ui.accountFilter = sel.value || null; renderActivityList(); });
+    top.push(sel);
+  }
+  root.append(card(h("div", { class: "search-row" }, top), chips, h("p", { class: "sub", id: "listSummary" }), h("div", { id: "activityList" })));
   renderActivityList();
 }
 
@@ -412,18 +496,25 @@ function renderActivityList() {
   if (!box) return;
   box.replaceChildren();
   const q = ui.search.trim().toLowerCase();
+  const f = ui.filter;
+  const acct = ui.accountFilter;
+  const hit = (...texts) => !q || texts.some((s2) => String(s2).toLowerCase().includes(q));
   let list = [];
-  if (ui.filter !== "income") {
-    list = S.inMonth(ui.month).filter((x) => !ui.filter || x.categoryId === ui.filter)
-      .filter((x) => !q || x.note.toLowerCase().includes(q) || S.catNameById(x.categoryId).toLowerCase().includes(q)
-        || t(`method.${x.method}`).toLowerCase().includes(q));
+  if (!f || (f !== "income" && f !== "transfer")) {
+    list = S.inMonth(ui.month).filter((x) => !f || x.categoryId === f)
+      .filter((x) => !acct || x.accountId === acct)
+      .filter((x) => hit(x.note, S.catNameById(x.categoryId), t(`method.${x.method}`)));
   }
-  if (!ui.filter || ui.filter === "income") {
-    list = list.concat(S.incomeInMonth(ui.month)
-      .filter((x) => !q || x.note.toLowerCase().includes(q) || sourceName(x.source).toLowerCase().includes(q)));
+  if (!f || f === "income") {
+    list = list.concat(S.incomeInMonth(ui.month).filter((x) => !acct || x.accountId === acct)
+      .filter((x) => hit(x.note, sourceName(x.source))));
+  }
+  if (!f || f === "transfer") {
+    list = list.concat(S.transfersInMonth(ui.month).filter((x) => !acct || x.fromId === acct || x.toId === acct)
+      .filter((x) => hit(x.note, S.acctNameById(x.fromId), S.acctNameById(x.toId), t("transfer.title"))));
   }
   list.sort(newestFirst);
-  const spent = S.sum(list.filter((x) => !x.source));
+  const spent = S.sum(list.filter(isExpense));
   const earned = S.sum(list.filter((x) => x.source));
   const bits = [];
   if (spent) bits.push(t("activity.spent", { amount: S.money(spent) }));
@@ -431,7 +522,7 @@ function renderActivityList() {
   $("listSummary").textContent = bits.join(" · ");
   if (!list.length) {
     const monthL = S.monthName(ui.month, { month: "long" });
-    box.append(h("p", { class: "empty", text: q || ui.filter ? t("expenses.noMatch", { month: monthL })
+    box.append(h("p", { class: "empty", text: q || f || acct ? t("expenses.noMatch", { month: monthL })
       : !D().expenses.length ? t("expenses.firstOne") : t("expenses.noneInMonth", { month: monthL }) }));
     return;
   }
@@ -709,12 +800,23 @@ function recurringRow(r, date) {
     h("span", { class: `amt num${isIncome ? " plus" : ""}`, text: (isIncome ? "+" : "") + S.money(r.cents) }));
 }
 
-function renderPlan() {
-  const root = $("view-plan");
-  root.replaceChildren();
-  root.append(healthCard());
+function recurringCard() {
+  const recs = [...D().recurring].sort((a, b) => (F.nextDue(a) || "9").localeCompare(F.nextDue(b) || "9"));
+  const monthlyOut = F.recurringMonthly("expense");
+  const monthlyIn = F.recurringMonthly("income");
+  const recCard = card(cardHead(t("rec.title"), linkBtn(t("rec.add"), () => openRecSheet(null))));
+  if (recs.length) {
+    const bits = [];
+    if (monthlyOut) bits.push(t("rec.monthlyOut", { amount: S.money(monthlyOut) }));
+    if (monthlyIn) bits.push(t("rec.monthlyIn", { amount: S.money(monthlyIn) }));
+    recCard.append(h("p", { class: "sub", text: bits.join(" · ") }), h("div", {}, recs.map((r) => recurringRow(r))));
+  } else {
+    recCard.append(h("p", { class: "empty", text: t("rec.empty") }));
+  }
+  return recCard;
+}
 
-  // goals
+function goalsCard() {
   const goals = D().goals;
   const goalCard = card(cardHead(t("goal.title"), linkBtn(t("goal.add"), () => openGoalSheet(null))));
   if (!goals.some((g) => g.emergency)) {
@@ -729,22 +831,234 @@ function renderPlan() {
   }
   if (goals.length) goalCard.append(h("div", { class: "goals" }, goals.map(goalRow)));
   else goalCard.append(h("p", { class: "empty", text: t("goal.empty") }));
-  root.append(goalCard);
+  return goalCard;
+}
 
-  // recurring
-  const recs = [...D().recurring].sort((a, b) => (F.nextDue(a) || "9").localeCompare(F.nextDue(b) || "9"));
-  const monthlyOut = F.recurringMonthly("expense");
-  const monthlyIn = F.recurringMonthly("income");
-  const recCard = card(cardHead(t("rec.title"), linkBtn(t("rec.add"), () => openRecSheet(null))));
-  if (recs.length) {
-    const bits = [];
-    if (monthlyOut) bits.push(t("rec.monthlyOut", { amount: S.money(monthlyOut) }));
-    if (monthlyIn) bits.push(t("rec.monthlyIn", { amount: S.money(monthlyIn) }));
-    recCard.append(h("p", { class: "sub", text: bits.join(" · ") }), h("div", {}, recs.map((r) => recurringRow(r))));
+/* ---------------- Dashboard cash flow ---------------- */
+
+function svgEl(tag, attrs) {
+  const e = document.createElementNS(SVGNS, tag);
+  Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v));
+  return e;
+}
+
+function cashflowCard(m) {
+  const series = F.cashflow(m, 6);
+  const cur = series[series.length - 1];
+  const net = cur.inc - cur.out;
+  const readout = h("p", { class: "readout", "aria-live": "polite" });
+  const describe = (x) => t("cash.readout", { month: S.monthName(x.m, { month: "long" }), inc: S.money(x.inc), out: S.money(x.out), net: (x.inc - x.out < 0 ? "−" : "+") + S.money(Math.abs(x.inc - x.out)) });
+  readout.textContent = t("chart.tapHint");
+
+  const W = 320, H = 130, top = 8, bottom = 20, gap = 4;
+  const max = Math.max(1, ...series.flatMap((x) => [x.inc, x.out]));
+  const gw = W / series.length;
+  const bw = Math.min(16, (gw - 18) / 2);
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart cashflow", role: "img", "aria-label": t("aria.cashflow") });
+  [0.5, 1].forEach((f) => svg.append(svgEl("line", { x1: 0, x2: W, y1: top + (H - top - bottom) * (1 - f), y2: top + (H - top - bottom) * (1 - f), class: "grid" })));
+  svg.append(svgEl("line", { x1: 0, x2: W, y1: H - bottom, y2: H - bottom, class: "axis" }));
+  const groups = [];
+  series.forEach((x, i) => {
+    const cx = gw * i + gw / 2;
+    const g = svgEl("g", { class: i === series.length - 1 ? "cf-group on" : "cf-group" });
+    [[x.inc, "cf-in", cx - bw - gap / 2], [x.out, "cf-out", cx + gap / 2]].forEach(([v, cls, bx]) => {
+      const bh = v ? Math.max(3, ((H - top - bottom) * v) / max) : 0;
+      if (bh) g.append(svgEl("rect", { x: bx, y: H - bottom - bh, width: bw, height: bh, rx: 3, class: cls }));
+    });
+    const label = svgEl("text", { x: cx, y: H - 5, "text-anchor": "middle", class: "tick" });
+    label.textContent = S.monthName(x.m, { month: "short" }).replace(".", "");
+    g.append(label);
+    const hitbox = svgEl("rect", { x: gw * i, y: 0, width: gw, height: H, class: "hit" });
+    hitbox.addEventListener("click", () => {
+      groups.forEach((gg, j) => gg.classList.toggle("on", j === i));
+      readout.textContent = describe(x);
+    });
+    g.append(hitbox);
+    groups.push(g);
+    svg.append(g);
+  });
+
+  return card(cardHead(t("cash.title"), linkBtn(t("action.seeReports"), () => { ui.period = "month"; location.hash = "#reports"; })),
+    h("div", { class: "flow cash-flow" },
+      h("div", {}, h("small", { text: t("cash.in") }), h("b", { class: "num plus", text: S.money(cur.inc) })),
+      h("div", {}, h("small", { text: t("cash.out") }), h("b", { class: "num", text: S.money(cur.out) })),
+      h("div", {}, h("small", { text: t("cash.net") }), h("b", { class: `num${net < 0 ? " minus" : " plus"}`, text: (net < 0 ? "−" : "+") + S.money(Math.abs(net)) }))),
+    h("div", { class: "legend" }, h("span", {}, h("i", { class: "lg-in" }), t("cash.in")), h("span", {}, h("i", { class: "lg-out" }), t("cash.out"))),
+    svg, readout);
+}
+
+/* ---------------- Budgets ---------------- */
+
+function renderBudgets() {
+  const root = $("view-budgets");
+  root.replaceChildren();
+  const m = ui.month;
+  const isCur = m === curMonth();
+  root.append(periodNav(S.monthName(m),
+    () => { ui.month = S.addMonths(m, -1); renderBudgets(); },
+    () => { ui.month = S.addMonths(m, 1); renderBudgets(); },
+    () => { ui.month = curMonth(); renderBudgets(); }));
+
+  const s = D().settings;
+  const items = S.inMonth(m);
+  const total = S.sum(items);
+  const hero = h("section", { class: "card summary" },
+    h("span", { class: "eyebrow", text: t("budgets.monthly") }));
+  if (s.budgetCents > 0) {
+    const left = s.budgetCents - total;
+    const pct = Math.min(100, (total / s.budgetCents) * 100);
+    const state = left < 0 ? "over" : pct >= 80 ? "warn" : "";
+    hero.append(h("span", { class: "total num", text: S.money(Math.abs(left)) }),
+      h("span", { class: `sub${state ? " status " + state : ""}`, text: left >= 0 ? t("budgets.leftOf", { budget: S.money(s.budgetCents) }) : t("budgets.overBy", { budget: S.money(s.budgetCents) }) }),
+      h("div", { class: `budgetbar ${state}` }, h("i", { style: `width:${pct}%` })),
+      h("span", { class: "sub", text: t("budgets.spentSoFar", { amount: S.money(total), pct: Math.round((total / s.budgetCents) * 100) }) }));
+    if (isCur && left > 0) {
+      const daysLeft = S.daysIn(m) - S.dayOfMonth(S.today()) + 1;
+      hero.append(h("span", { class: "sub", text: t("budget.perDay", { amount: S.money(Math.floor(left / daysLeft)) }) }));
+    }
   } else {
-    recCard.append(h("p", { class: "empty", text: t("rec.empty") }));
+    hero.append(h("span", { class: "total num", text: S.money(total) }), h("span", { class: "sub", text: t("budgets.noLimit") }));
   }
-  root.append(recCard);
+  const input = h("input", { id: "budgetInput", type: "text", inputmode: "decimal", autocomplete: "off", placeholder: t("settings.noBudget") });
+  input.value = s.budgetCents ? S.amountForInput(s.budgetCents) : "";
+  input.addEventListener("change", () => {
+    const raw = input.value.trim();
+    const cents = raw ? S.parseAmount(raw) : 0;
+    if (raw && !(cents > 0)) { toast(t("err.amount")); return; }
+    s.budgetCents = cents > 0 ? cents : 0;
+    persist();
+    renderBudgets();
+    toast(s.budgetCents ? t("toast.budgetSaved", { amount: S.money(s.budgetCents) }) : t("toast.budgetRemoved"));
+  });
+  hero.append(h("div", { class: "field hero-field" }, h("label", { for: "budgetInput", text: t("budgets.limitLabel") }), input));
+  root.append(hero);
+
+  // category limits
+  const spent = new Map(S.byCategory(items));
+  const rows = h("div", { class: "cats" });
+  const cats = [...D().categories].sort((a, b) => (b.budgetCents > 0) - (a.budgetCents > 0) || (spent.get(b.id) || 0) - (spent.get(a.id) || 0));
+  cats.forEach((c) => {
+    const v = spent.get(c.id) || 0;
+    const row = h("button", { class: "cat", type: "button", "aria-label": t("budgets.editLimit", { cat: S.catName(c) }), onclick: () => openCatSheet(c) },
+      dot(S.catColor(c)),
+      h("span", { class: "cat-name", text: S.catName(c) }),
+      h("span", { class: "num", text: S.money(v) }),
+      h("span", { class: "pct num", text: "" }));
+    if (c.budgetCents > 0) {
+      const pct = (v / c.budgetCents) * 100;
+      const state = pct > 100 ? "over" : pct >= 80 ? "warn" : "";
+      row.lastChild.textContent = `${Math.round(pct)}%`;
+      row.append(h("span", { class: "cat-budget" },
+        h("span", { class: `budgetbar small ${state}` }, h("i", { style: `width:${Math.min(100, pct)}%` })),
+        h("small", { class: state ? `status ${state}` : "",
+          text: pct > 100 ? t("budget.catOver", { amount: S.money(v - c.budgetCents), budget: S.money(c.budgetCents) })
+            : t("budget.catLeft", { amount: S.money(c.budgetCents - v), budget: S.money(c.budgetCents) }) })));
+    } else {
+      row.append(h("span", { class: "cat-budget" }, h("small", { class: "set-limit", text: t("budgets.setLimit") })));
+    }
+    rows.append(row);
+  });
+  const limited = D().categories.filter((c) => c.budgetCents > 0);
+  const outside = S.sum(items.filter((x) => !limited.some((c) => c.id === x.categoryId)));
+  root.append(card(cardHead(t("budgets.categoryLimits")),
+    h("p", { class: "hint", text: limited.length ? t("budgets.outside", { amount: S.money(outside) }) : t("budgets.limitsHint") }),
+    rows));
+
+  root.append(goalsCard());
+}
+
+/* ---------------- Accounts ---------------- */
+
+const ACCT_GROUPS = [["everyday", ["bank", "cash"]], ["cards", ["card"]], ["saving", ["savings", "investment"]], ["assets", ["asset"]]];
+
+function accountRow(a) {
+  const bal = S.accountBalance(a);
+  const owed = S.isLiability(a);
+  const text = owed ? (bal < 0 ? t("acct.owed", { amount: S.money(-bal) }) : S.money(bal)) : (bal < 0 ? "−" : "") + S.money(Math.abs(bal));
+  return h("button", { class: "acct-row", type: "button", onclick: () => openAcctSheet(a) },
+    h("span", { class: "menu-icon" }, icon(a.type)),
+    h("span", { class: "what" }, h("b", { text: S.acctName(a) }), h("small", { text: t(`acct.type.${a.type}`) })),
+    h("span", { class: `amt num${bal < 0 ? " minus" : ""}`, text }));
+}
+
+function renderAccounts() {
+  const root = $("view-accounts");
+  root.replaceChildren();
+  const all = D().accounts;
+  const bal = all.map((a) => S.accountBalance(a));
+  const assets = bal.filter((v) => v > 0).reduce((x, y) => x + y, 0);
+  const owed = -bal.filter((v) => v < 0).reduce((x, y) => x + y, 0) || 0;
+  const worth = assets - owed;
+  root.append(h("section", { class: "card summary" },
+    h("span", { class: "eyebrow", text: t("dash.netWorth") }),
+    h("span", { class: "total num", text: (worth < 0 ? "−" : "") + S.money(Math.abs(worth)) }),
+    h("div", { class: "flow" },
+      h("div", {}, h("small", { text: t("acct.assets") }), h("b", { class: "num plus", text: S.money(assets) })),
+      h("div", {}, h("small", { text: t("acct.liabilities") }), h("b", { class: `num${owed ? " minus" : ""}`, text: S.money(owed) })))));
+
+  root.append(h("div", { class: "row2" },
+    h("button", { class: "secondary with-icon", type: "button", onclick: () => {
+      if (!manyAccounts()) { toast(t("transfer.needTwo")); openAcctSheet(null); return; }
+      openEntrySheet(null, "transfer");
+    } }, icon("transfer"), t("transfer.action")),
+    h("button", { class: "secondary with-icon", type: "button", onclick: () => openAcctSheet(null) }, icon("plus"), t("acct.add"))));
+
+  ACCT_GROUPS.forEach(([key, types]) => {
+    const list = all.filter((a) => types.includes(a.type));
+    if (!list.length) return;
+    const subtotal = list.reduce((x, a) => x + S.accountBalance(a), 0);
+    root.append(card(cardHead(t(`acct.group.${key}`), h("span", { class: `num sub${subtotal < 0 ? " minus" : ""}`, text: (subtotal < 0 ? "−" : "") + S.money(Math.abs(subtotal)) })),
+      h("div", { class: "acct-list" }, list.map(accountRow))));
+  });
+  root.append(h("p", { class: "hint small center", text: t("acct.footnote") }));
+}
+
+/* ---------------- Intelligence ---------------- */
+
+function renderIntelligence() {
+  const root = $("view-intelligence");
+  root.replaceChildren();
+  root.append(h("p", { class: "hint intro", text: t("intel.intro") }));
+  root.append(healthCard());
+
+  const fc = F.forecast();
+  const monthL = S.monthName(fc.month, { month: "long" });
+  const stats = [
+    [t("intel.fc.spending"), S.money(fc.spending), t("intel.fc.soFar", { amount: S.money(fc.spent) })],
+    [t("intel.fc.income"), S.money(fc.income), fc.recIn ? t("intel.fc.scheduled", { amount: S.money(fc.recIn) }) : ""],
+    [t("intel.fc.net"), (fc.net < 0 ? "−" : "+") + S.money(Math.abs(fc.net)), fc.income ? t("intel.fc.rate", { pct: Math.round((fc.net / fc.income) * 100) }) : t("health.needIncome")],
+    [t("intel.fc.balance"), (fc.liquidEnd < 0 ? "−" : "") + S.money(Math.abs(fc.liquidEnd)), t("intel.fc.now", { amount: (fc.liquidNow < 0 ? "−" : "") + S.money(Math.abs(fc.liquidNow)) })],
+  ];
+  root.append(card(cardHead(t("intel.fc.title", { month: monthL })),
+    statGrid(stats),
+    h("p", { class: "hint", text: t("intel.fc.basis", { perDay: S.money(fc.perDay), days: fc.daysLeft, rec: S.money(fc.recOut) }) })));
+
+  const recs = F.recommendations();
+  root.append(card(cardHead(t("intel.recTitle")),
+    recs.length ? insightList(recs) : h("p", { class: "empty", text: t("intel.noRecs") })));
+
+  const ins = monthInsights(curMonth());
+  if (ins.length) root.append(card(cardHead(t("intel.patterns")), insightList(ins)));
+  root.append(h("p", { class: "hint small center", text: t("health.disclaimer") }));
+}
+
+/* ---------------- Menu ---------------- */
+
+const MENU = [["home", "dashboard"], ["activity", "transactions"], ["reports", "analytics"], ["budgets", "budgets"], ["accounts", "accounts"], ["intelligence", "intelligence"]];
+
+function menuRow(view, ic, title, sub) {
+  return h("a", { class: "menu-row", href: `#${view}` },
+    h("span", { class: "menu-icon" }, icon(ic)),
+    h("span", { class: "menu-text" }, h("b", { text: title }), h("small", { text: sub })),
+    icon("chevR"));
+}
+
+function renderMenu() {
+  const root = $("view-menu");
+  root.replaceChildren();
+  root.append(h("nav", { class: "card menu", "aria-label": t("tab.menu") },
+    MENU.map(([view, ic]) => menuRow(view, ic, t(`tab.${view}`), t(`menu.${view}`)))));
+  root.append(h("nav", { class: "card menu" }, menuRow("settings", "settingsList", t("tab.settings"), t("menu.settings"))));
 }
 
 /* ---------------- Settings ---------------- */
@@ -768,21 +1082,11 @@ function renderSettings() {
   const week = select("weekSelect", [[0, S.weekdayName(0)], [1, S.weekdayName(1)]], s.weekStart, (v) => {
     s.weekStart = Number(v); ui.week = S.startOfWeek(S.today(), s.weekStart); persist();
   });
-  const budget = h("input", { id: "budgetInput", type: "text", inputmode: "decimal", autocomplete: "off", placeholder: t("settings.noBudget") });
-  budget.value = s.budgetCents ? S.amountForInput(s.budgetCents) : "";
-  budget.addEventListener("change", () => {
-    const cents = budget.value.trim() ? S.parseAmount(budget.value) : 0;
-    s.budgetCents = cents > 0 ? cents : 0;
-    budget.value = s.budgetCents ? S.amountForInput(s.budgetCents) : "";
-    persist();
-    toast(s.budgetCents ? t("toast.budgetSaved", { amount: S.money(s.budgetCents) }) : t("toast.budgetRemoved"));
-  });
   const emergency = select("emergencySelect", [3, 6, 12].map((n) => [n, t("settings.months", { n })]), s.emergencyMonths, (v) => { s.emergencyMonths = Number(v); persist(); });
 
   root.append(card(cardHead(t("settings.preferences")),
     h("div", { class: "row2" }, field("langSelect", t("settings.language"), lang), field("currencySelect", t("settings.currency"), cur)),
-    h("div", { class: "row2" }, field("budgetInput", t("settings.monthlyBudget"), budget), field("weekSelect", t("settings.weekStart"), week)),
-    field("emergencySelect", t("settings.emergencyTarget"), emergency)));
+    h("div", { class: "row2" }, field("weekSelect", t("settings.weekStart"), week), field("emergencySelect", t("settings.emergencyTarget"), emergency))));
 
   // security
   const sec = card(cardHead(t("settings.security")));
@@ -847,21 +1151,16 @@ function wipeAll() {
   renderAll();
 }
 
-function openSettingsAt(id) {
-  location.hash = "#settings";
-  setTimeout(() => {
-    const target = $(id);
-    if (target) { target.scrollIntoView({ block: "center" }); target.focus(); }
-  }, 60);
-}
-
 /* ---------------- render dispatch ---------------- */
 
 function renderView() {
   if (ui.view === "home") renderHome();
   else if (ui.view === "activity") renderActivity();
   else if (ui.view === "reports") renderReports();
-  else if (ui.view === "plan") renderPlan();
+  else if (ui.view === "menu") renderMenu();
+  else if (ui.view === "budgets") renderBudgets();
+  else if (ui.view === "accounts") renderAccounts();
+  else if (ui.view === "intelligence") renderIntelligence();
   else renderSettings();
 }
 
@@ -872,11 +1171,12 @@ function renderAll() {
 
 function route() {
   let v = location.hash.slice(1);
-  if (v === "expenses") v = "activity"; // old link
+  v = ALIASES[v] || v; // older links
   ui.view = VIEWS.includes(v) ? v : "home";
+  const tabFor = SUBPAGES.includes(ui.view) ? "menu" : ui.view;
   VIEWS.forEach((name) => { $(`view-${name}`).hidden = name !== ui.view; });
   document.querySelectorAll(".tab[data-view]").forEach((a) => {
-    if (a.dataset.view === ui.view) a.setAttribute("aria-current", "page");
+    if (a.dataset.view === tabFor) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
   renderAll();
@@ -957,21 +1257,36 @@ function noteCategories() {
   return counts;
 }
 
+function accountOptions(sel, selected) {
+  sel.replaceChildren();
+  D().accounts.forEach((a) => sel.append(new Option(S.acctName(a), a.id, false, a.id === selected)));
+  if (D().accounts.some((a) => a.id === selected)) sel.value = selected;
+}
+const defaultAccount = () => (D().accounts.some((a) => a.id === prefs.lastAccount) ? prefs.lastAccount : D().accounts[0].id);
+
 function renderEntrySheet() {
-  const income = ui.entryType === "income";
+  const type = ui.entryType;
+  const income = type === "income";
+  const transfer = type === "transfer";
   const editing = !!ui.editingId;
-  $("sheetTitle").textContent = t(editing ? (income ? "sheet.editIncome" : "sheet.editTitle") : (income ? "sheet.addIncome" : "sheet.addTitle"));
-  $("saveBtn").textContent = t(editing ? "action.saveChanges" : (income ? "action.addIncome" : "action.addExpense"));
-  $("deleteBtn").textContent = t(income ? "sheet.deleteIncome" : "sheet.deleteExpense");
+  const titles = { expense: ["sheet.addTitle", "sheet.editTitle", "action.addExpense", "sheet.deleteExpense"],
+    income: ["sheet.addIncome", "sheet.editIncome", "action.addIncome", "sheet.deleteIncome"],
+    transfer: ["transfer.addTitle", "transfer.editTitle", "transfer.action", "transfer.delete"] }[type];
+  $("sheetTitle").textContent = t(titles[editing ? 1 : 0]);
+  $("saveBtn").textContent = t(editing ? "action.saveChanges" : titles[2]);
+  $("deleteBtn").textContent = t(titles[3]);
   $("entryType").hidden = editing;
-  segmented($("entryType"), [["expense", t("entry.expense")], ["income", t("entry.income")]], ui.entryType, (v) => {
-    ui.entryType = v;
-    renderEntrySheet();
-  });
+  const types = [["expense", t("entry.expense")], ["income", t("entry.income")]];
+  if (manyAccounts()) types.push(["transfer", t("transfer.title")]);
+  segmented($("entryType"), types, type, (v) => { ui.entryType = v; renderEntrySheet(); });
+  $("chipsField").hidden = transfer;
+  $("transferFields").hidden = !transfer;
+  $("accountField").hidden = transfer || !manyAccounts();
+  $("methodField").hidden = income || transfer;
+  $("note").placeholder = t(transfer ? "transfer.notePh" : "sheet.notePh");
   $("chipsLabel").textContent = t(income ? "sheet.source" : "sheet.category");
-  $("methodField").hidden = income;
-  if (income) sourceChips($("catChips"), ui.source, (s) => { ui.source = s; renderEntrySheet(); });
-  else {
+  if (income) sourceChips($("catChips"), ui.source, (s2) => { ui.source = s2; renderEntrySheet(); });
+  else if (!transfer) {
     categoryChips($("catChips"), ui.category, (id) => { ui.category = id; ui.catTouched = true; renderEntrySheet(); },
       () => openCatSheet(null, "entry"));
   }
@@ -979,7 +1294,7 @@ function renderEntrySheet() {
   // quick add
   const quick = $("quickAdd");
   quick.replaceChildren();
-  const combos = !income && !editing ? quickCombos() : [];
+  const combos = type === "expense" && !editing ? quickCombos() : [];
   quick.hidden = !combos.length;
   if (combos.length) {
     quick.append(h("span", { class: "field-label", text: t("sheet.quick") }));
@@ -991,19 +1306,26 @@ function renderEntrySheet() {
 }
 
 function openEntrySheet(entry, type) {
-  const isIncome = entry ? !!entry.source : type === "income";
-  ui.entryType = isIncome ? "income" : "expense";
+  const kind = entry ? (isTransfer(entry) ? "transfer" : entry.source ? "income" : "expense") : (type || "expense");
+  ui.entryType = kind === "transfer" && !manyAccounts() ? "expense" : kind;
   ui.editingId = entry ? entry.id : null;
   ui.catTouched = !!entry;
   const lastCat = D().categories.some((c) => c.id === prefs.lastCategory) ? prefs.lastCategory : D().categories[0].id;
-  ui.category = entry && !isIncome ? entry.categoryId : lastCat;
-  ui.source = entry && isIncome ? entry.source : (prefs.lastSource || "salary");
+  ui.category = entry && kind === "expense" ? entry.categoryId : lastCat;
+  ui.source = entry && kind === "income" ? entry.source : (prefs.lastSource || "salary");
   $("amount").value = entry ? S.amountForInput(entry.cents) : "";
   $("amount").placeholder = S.amountForInput(0);
   $("note").value = entry ? entry.note : "";
   $("date").value = entry ? entry.date : (ui.month === curMonth() ? S.today() : `${ui.month}-01`);
   fillSelect($("method"), S.METHODS, "method");
-  $("method").value = entry && !isIncome ? entry.method : (prefs.lastMethod || "card");
+  $("method").value = entry && kind === "expense" ? entry.method : (prefs.lastMethod || "card");
+  const acct = entry && entry.accountId ? entry.accountId : (ui.accountFilter || defaultAccount());
+  accountOptions($("account"), acct);
+  const accts = D().accounts;
+  const from = entry && kind === "transfer" ? entry.fromId : acct;
+  const to = entry && kind === "transfer" ? entry.toId : (accts.find((a) => a.id !== from) || accts[0]).id;
+  accountOptions($("fromAcct"), from);
+  accountOptions($("toAcct"), to);
   $("formMsg").textContent = "";
   $("deleteBtn").hidden = !entry;
   $("curSym").textContent = S.currencySymbol();
@@ -1018,7 +1340,8 @@ function openEntrySheet(entry, type) {
 
 function quickAdd(last) {
   const rec = { id: S.uid(), createdAt: Date.now(), cents: last.cents, categoryId: last.categoryId, note: last.note.trim(),
-    date: ui.month === curMonth() ? S.today() : $("date").value || S.today(), method: last.method, recurringId: null };
+    date: ui.month === curMonth() ? S.today() : $("date").value || S.today(), method: last.method, recurringId: null,
+    accountId: D().accounts.some((a) => a.id === last.accountId) ? last.accountId : defaultAccount() };
   D().expenses.push(rec);
   if (!persist()) return;
   $("sheet").close();
@@ -1031,6 +1354,8 @@ function quickAdd(last) {
   });
 }
 
+const listFor = (type) => (type === "income" ? D().income : type === "transfer" ? D().transfers : D().expenses);
+
 function onEntrySubmit(e) {
   e.preventDefault();
   const msg = $("formMsg");
@@ -1040,41 +1365,153 @@ function onEntrySubmit(e) {
   const date = $("date").value;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { msg.textContent = t("err.date"); $("date").focus(); return; }
   const note = $("note").value.trim().slice(0, 120);
-  const income = ui.entryType === "income";
+  const type = ui.entryType;
   const editing = ui.editingId;
-  if (income) {
-    const rec = { cents, source: ui.source, note, date };
-    if (editing) Object.assign(D().income.find((x) => x.id === editing) || {}, rec);
-    else D().income.push({ id: S.uid(), createdAt: Date.now(), recurringId: null, ...rec });
+  const accountId = $("account").value || defaultAccount();
+  let rec;
+  if (type === "transfer") {
+    const fromId = $("fromAcct").value;
+    const toId = $("toAcct").value;
+    if (fromId === toId) { msg.textContent = t("err.sameAccount"); $("toAcct").focus(); return; }
+    rec = { cents, fromId, toId, note, date };
+  } else if (type === "income") {
+    rec = { cents, source: ui.source, note, date, accountId };
     prefs.lastSource = ui.source;
+    prefs.lastAccount = accountId;
   } else {
-    const rec = { cents, categoryId: ui.category, note, date, method: $("method").value };
-    if (editing) Object.assign(D().expenses.find((x) => x.id === editing) || {}, rec);
-    else D().expenses.push({ id: S.uid(), createdAt: Date.now(), recurringId: null, ...rec });
+    rec = { cents, categoryId: ui.category, note, date, method: $("method").value, accountId };
     prefs.lastCategory = rec.categoryId;
     prefs.lastMethod = rec.method;
+    prefs.lastAccount = accountId;
   }
+  const list = listFor(type);
+  if (editing) Object.assign(list.find((x) => x.id === editing) || {}, rec);
+  else list.push({ id: S.uid(), createdAt: Date.now(), ...(type === "transfer" ? {} : { recurringId: null }), ...rec });
   S.savePrefs(prefs);
   if (!persist()) return;
   $("sheet").close();
   ui.month = date.slice(0, 7);
   renderAll();
-  toast(editing ? t("toast.saved") : t(income ? "toast.addedIncome" : "toast.added", {
-    amount: S.money(cents), cat: income ? sourceName(ui.source) : S.catNameById(ui.category),
-  }));
+  if (editing) toast(t("toast.saved"));
+  else if (type === "transfer") toast(t("toast.transferAdded", { amount: S.money(cents), from: S.acctNameById(rec.fromId), to: S.acctNameById(rec.toId) }));
+  else toast(t(type === "income" ? "toast.addedIncome" : "toast.added", { amount: S.money(cents), cat: type === "income" ? sourceName(ui.source) : S.catNameById(ui.category) }));
 }
 
 function deleteEditingEntry() {
-  const income = ui.entryType === "income";
-  const list = income ? D().income : D().expenses;
+  const type = ui.entryType;
+  const list = listFor(type);
   const idx = list.findIndex((x) => x.id === ui.editingId);
   if (idx === -1) return;
   const [removed] = list.splice(idx, 1);
   persist();
   $("sheet").close();
   renderAll();
-  const what = removed.note || (income ? sourceName(removed.source) : S.catNameById(removed.categoryId));
+  const what = removed.note || (type === "income" ? sourceName(removed.source) : type === "transfer" ? t("transfer.title") : S.catNameById(removed.categoryId));
   toast(t("toast.deleted", { what }), t("action.undo"), () => { list.push(removed); persist(); renderAll(); });
+}
+
+/* ---------------- account sheet ---------------- */
+
+function renderAcctSheet() {
+  const box = $("acctTypes");
+  box.replaceChildren();
+  S.ACCOUNT_TYPES.forEach((ty) => box.append(h("button", {
+    class: "chip", type: "button", role: "radio", "aria-checked": String(ty === ui.acctType),
+    onclick: () => { ui.acctType = ty; renderAcctSheet(); },
+  }, icon(ty), t(`acct.type.${ty}`))));
+  const card = ui.acctType === "card";
+  $("acctBalanceLabel").textContent = t(card ? "acct.owedToday" : "acct.balanceToday");
+  $("acctBalanceHint").textContent = t(card ? "acct.owedHint" : "acct.balanceHint");
+}
+
+let acctDeleteArmed = false;
+let acctDeleteTimer;
+function disarmAcctDelete() {
+  acctDeleteArmed = false;
+  clearTimeout(acctDeleteTimer);
+  $("acctDeleteBtn").classList.remove("armed");
+  $("acctDeleteBtn").textContent = t("acct.delete");
+}
+
+function openAcctSheet(a) {
+  ui.editingAcctId = a ? a.id : null;
+  ui.acctType = a ? a.type : "bank";
+  $("acctSheetTitle").textContent = t(a ? "acct.editTitle" : "acct.newTitle");
+  $("acctName").value = a ? S.acctName(a) : "";
+  const bal = a ? S.accountBalance(a) : 0;
+  const shown = a && a.type === "card" ? -bal : bal;
+  $("acctBalance").value = a ? (shown < 0 ? "-" : "") + S.amountForInput(Math.abs(shown)) : "";
+  $("acctBalance").placeholder = S.amountForInput(0);
+  $("acctCurSym").textContent = S.currencySymbol();
+  $("acctMsg").textContent = "";
+  $("acctTxBtn").hidden = !a;
+  $("acctDeleteBtn").hidden = !a || D().accounts.length < 2;
+  disarmAcctDelete();
+  renderAcctSheet();
+  $("acctSheet").showModal();
+  if (!a) $("acctName").focus();
+}
+
+function onAcctSubmit(e) {
+  e.preventDefault();
+  const msg = $("acctMsg");
+  const name = $("acctName").value.trim().slice(0, 30);
+  if (!name) { msg.textContent = t("err.acctName"); $("acctName").focus(); return; }
+  const raw = $("acctBalance").value.trim();
+  const negative = /^[-−]/.test(raw);
+  const abs = raw.replace(/^[-−]\s*/, "") ? S.parseAmount(raw.replace(/^[-−]\s*/, "")) : 0;
+  if (raw.replace(/^[-−]\s*/, "") && !(abs >= 0)) { msg.textContent = t("err.amount"); $("acctBalance").focus(); return; }
+  let target = (negative ? -1 : 1) * (abs || 0);
+  if (ui.acctType === "card") target = -target; // entered as amount owed
+  let a = ui.editingAcctId ? D().accounts.find((x) => x.id === ui.editingAcctId) : null;
+  const defaultName = a ? S.acctName({ ...a, name: "" }) : null;
+  if (a) {
+    a.name = name === defaultName ? "" : name;
+    a.type = ui.acctType;
+    a.openingCents = target - S.accountFlow(a.id);
+  } else {
+    a = { id: S.uid(), name, type: ui.acctType, openingCents: target, createdAt: Date.now() };
+    D().accounts.push(a);
+  }
+  if (!persist()) return;
+  $("acctSheet").close();
+  renderAll();
+  toast(t(ui.editingAcctId ? "toast.acctSaved" : "toast.acctAdded", { name: S.acctName(a) }));
+}
+
+function onAcctDelete() {
+  const a = D().accounts.find((x) => x.id === ui.editingAcctId);
+  if (!a || D().accounts.length < 2) return;
+  const heir = D().accounts.find((x) => x.id !== a.id);
+  const moved = [...D().expenses, ...D().income, ...D().recurring].filter((x) => x.accountId === a.id);
+  const transfers = D().transfers.filter((x) => x.fromId === a.id || x.toId === a.id);
+  const b = $("acctDeleteBtn");
+  if (!acctDeleteArmed) {
+    acctDeleteArmed = true;
+    b.classList.add("armed");
+    b.textContent = moved.length || transfers.length
+      ? t("acct.deleteConfirmMove", { n: moved.length, name: S.acctName(heir), t: transfers.length })
+      : t("sheet.deleteConfirmEmpty");
+    acctDeleteTimer = setTimeout(disarmAcctDelete, 5000);
+    return;
+  }
+  disarmAcctDelete();
+  const idx = D().accounts.indexOf(a);
+  D().accounts.splice(idx, 1);
+  moved.forEach((x) => { x.accountId = heir.id; });
+  D().transfers = D().transfers.filter((x) => !transfers.includes(x));
+  if (ui.accountFilter === a.id) ui.accountFilter = null;
+  if (prefs.lastAccount === a.id) { prefs.lastAccount = heir.id; S.savePrefs(prefs); }
+  persist();
+  $("acctSheet").close();
+  renderAll();
+  toast(t("toast.acctDeleted", { name: S.acctName(a) }), t("action.undo"), () => {
+    D().accounts.splice(idx, 0, a);
+    moved.forEach((x) => { x.accountId = a.id; });
+    D().transfers.push(...transfers);
+    persist();
+    renderAll();
+  });
 }
 
 /* ---------------- category sheet ---------------- */
@@ -1293,6 +1730,8 @@ function openRecSheet(rule) {
   $("recMsg").textContent = "";
   $("recCurSym").textContent = S.currencySymbol();
   $("recDeleteBtn").hidden = !rule;
+  accountOptions($("recAccount"), rule && rule.accountId ? rule.accountId : defaultAccount());
+  $("recAccountField").hidden = !manyAccounts();
   renderRecSheet();
   $("recSheet").showModal();
   if (!rule) $("recAmount").focus();
@@ -1310,6 +1749,7 @@ function onRecSubmit(e) {
     type: ui.recType, cents, note: $("recNote").value.trim().slice(0, 120),
     categoryId: income ? null : ui.recCategory, source: income ? ui.recSource : null,
     method: income ? "other" : $("recMethod").value,
+    accountId: $("recAccount").value || defaultAccount(),
   };
   let added = 0;
   const editing = ui.editingRecId;
@@ -1376,13 +1816,19 @@ function csvCell(v) {
 }
 
 async function exportCsv() {
-  if (!D().expenses.length && !D().income.length) { toast(t("toast.nothingToExport")); return; }
-  const rows = [[t("csv.date"), t("csv.type"), t("csv.category"), t("csv.note"), t("csv.method"), t("csv.amount"), t("csv.currency")]];
-  const all = [...D().expenses, ...D().income].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
-  all.forEach((x) => rows.push([
-    x.date, t(x.source ? "entry.income" : "entry.expense"), x.source ? sourceName(x.source) : S.catNameById(x.categoryId), x.note,
-    x.source ? "" : t(`method.${x.method}`), ((x.source ? 1 : -1) * x.cents / 100).toFixed(2), D().settings.currency,
-  ]));
+  if (!D().expenses.length && !D().income.length && !D().transfers.length) { toast(t("toast.nothingToExport")); return; }
+  const rows = [[t("csv.date"), t("csv.type"), t("csv.category"), t("csv.note"), t("csv.method"), t("csv.account"), t("csv.amount"), t("csv.currency")]];
+  const all = [...D().expenses, ...D().income, ...D().transfers].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
+  all.forEach((x) => {
+    if (isTransfer(x)) {
+      rows.push([x.date, t("transfer.title"), "", x.note, "", `${S.acctNameById(x.fromId)} → ${S.acctNameById(x.toId)}`, (x.cents / 100).toFixed(2), D().settings.currency]);
+      return;
+    }
+    rows.push([
+      x.date, t(x.source ? "entry.income" : "entry.expense"), x.source ? sourceName(x.source) : S.catNameById(x.categoryId), x.note,
+      x.source ? "" : t(`method.${x.method}`), S.acctNameById(x.accountId), ((x.source ? 1 : -1) * x.cents / 100).toFixed(2), D().settings.currency,
+    ]);
+  });
   const csv = "﻿" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
   if (await deliverFile(`pocket-ledger-${S.today()}.csv`, "text/csv", csv)) toast(t("toast.csvDone"));
 }
@@ -1400,6 +1846,8 @@ async function restore(file) {
     const otherIdx = D().categories.findIndex((x) => x.id === S.OTHER);
     D().categories.splice(otherIdx === -1 ? D().categories.length : otherIdx, 0, c);
   });
+  const acctIds = new Set(D().accounts.map((a) => a.id));
+  incoming.accounts.forEach((a) => { if (!acctIds.has(a.id)) D().accounts.push(a); });
   const merge = (key) => {
     const have = new Set(D()[key].map((x) => x.id));
     const add = incoming[key].filter((x) => !have.has(x.id));
@@ -1409,11 +1857,16 @@ async function restore(file) {
   const added = merge("expenses") + merge("income");
   merge("recurring");
   merge("goals");
+  merge("transfers");
   if (wasEmpty) {
     Object.assign(D().settings, { currency: incoming.settings.currency, budgetCents: incoming.settings.budgetCents, emergencyMonths: incoming.settings.emergencyMonths });
     incoming.categories.forEach((c) => {
       const mine = D().categories.find((x) => x.id === c.id);
       if (mine) Object.assign(mine, { name: c.name, color: c.color, budgetCents: c.budgetCents });
+    });
+    incoming.accounts.forEach((a) => {
+      const mine = D().accounts.find((x) => x.id === a.id);
+      if (mine) Object.assign(mine, { name: a.name, type: a.type, openingCents: a.openingCents });
     });
   }
   persist();
@@ -1489,13 +1942,24 @@ function init() {
   $("goalWithdraw").addEventListener("click", () => moveGoalMoney(-1));
   armed($("goalDeleteBtn"), () => t("goal.deleteConfirm"), deleteGoal);
 
+  $("acctForm").addEventListener("submit", onAcctSubmit);
+  $("closeAcctSheet").addEventListener("click", () => $("acctSheet").close());
+  $("acctDeleteBtn").addEventListener("click", onAcctDelete);
+  $("acctTxBtn").addEventListener("click", () => {
+    ui.accountFilter = ui.editingAcctId;
+    ui.txTab = "history";
+    ui.filter = null;
+    $("acctSheet").close();
+    location.hash = "#activity";
+  });
+
   $("recForm").addEventListener("submit", onRecSubmit);
   $("closeRecSheet").addEventListener("click", () => $("recSheet").close());
   $("recStart").addEventListener("change", updateRecHint);
   $("recFreq").addEventListener("change", updateRecHint);
   armed($("recDeleteBtn"), () => t("rec.deleteConfirm"), deleteRec);
 
-  ["sheet", "catSheet", "goalSheet", "recSheet"].forEach((id) => {
+  ["sheet", "catSheet", "goalSheet", "recSheet", "acctSheet"].forEach((id) => {
     $(id).addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
   });
 
@@ -1544,7 +2008,7 @@ function init() {
 
   const wantsAdd = new URLSearchParams(location.search).get("add") === "1";
   let start = location.hash.slice(1);
-  if (start === "expenses") start = "activity";
+  start = ALIASES[start] || start;
   if (wantsAdd || !VIEWS.includes(start)) history.replaceState(null, "", `${location.pathname}#${VIEWS.includes(start) ? start : "home"}`);
   catchUpRecurring();
   route();

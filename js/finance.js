@@ -4,7 +4,8 @@ import { t, locale } from "./i18n.js";
 export const oneDecimal = (v) => new Intl.NumberFormat(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(v);
 import {
   store, uid, today, addDays, addMonths, daysIn, pad, parseISO, sum, inRange, incomeInRange,
-  goalSaved, DEBT, money, startOfWeek, weekdayName, fmtDate,
+  goalSaved, DEBT, money, startOfWeek, weekdayName, fmtDate, dayOfMonth, catNameById,
+  accountBalance, OTHER,
 } from "./store.js";
 
 /* ---------------- recurring ---------------- */
@@ -46,7 +47,7 @@ export function runRecurring() {
   d.recurring.forEach((r) => {
     const dates = datesBetween(r, r.lastRun, now);
     dates.forEach((date) => {
-      const base = { id: uid(), cents: r.cents, note: r.note, date, createdAt: Date.now() + added, recurringId: r.id };
+      const base = { id: uid(), cents: r.cents, note: r.note, date, createdAt: Date.now() + added, recurringId: r.id, accountId: r.accountId };
       if (r.type === "income") d.income.push({ ...base, source: r.source || "other" });
       else d.expenses.push({ ...base, categoryId: r.categoryId, method: r.method });
       added += 1;
@@ -221,4 +222,175 @@ export function freqLabel(rule) {
   if (rule.freq === "weekly") return t("rec.everyWeek", { day: weekdayName(d.getDay()) });
   if (rule.freq === "yearly") return t("rec.everyYear", { date: fmtDate(rule.startDate, { day: "numeric", month: "long" }) });
   return t("rec.everyMonth", { day: d.getDate() });
+}
+
+/* ---------------- cash flow, forecast, recommendations ---------------- */
+
+/* Income and spending for the last `n` months ending with `endMonth`. */
+export function cashflow(endMonth, n = 6) {
+  const d = store.data;
+  return [...Array(n)].map((_, i) => {
+    const m = addMonths(endMonth, i - n + 1);
+    return {
+      m,
+      inc: sum(d.income.filter((x) => x.date.slice(0, 7) === m)),
+      out: sum(d.expenses.filter((x) => x.date.slice(0, 7) === m)),
+    };
+  });
+}
+
+const LIQUID = ["bank", "cash", "card", "savings"];
+
+/* Recurring items still to come this month, after today. */
+function upcomingRecurring(type) {
+  const now = today();
+  const end = `${now.slice(0, 7)}-${pad(daysIn(now.slice(0, 7)))}`;
+  return store.data.recurring.filter((r) => r.type === type)
+    .reduce((s, r) => s + datesBetween(r, now, end).length * r.cents, 0);
+}
+
+/* Average day-to-day (non-recurring) spending per day over the last 90 days. */
+function dailyVariable() {
+  const d = store.data;
+  if (!d.expenses.length) return 0;
+  const end = today();
+  const from = addDays(end, -89);
+  const first = d.expenses.reduce((a, x) => (x.date < a ? x.date : a), end);
+  const start = first > from ? first : from;
+  const days = Math.max(14, Math.round((parseISO(end) - parseISO(start)) / 864e5) + 1);
+  return sum(inRange(start, end).filter((x) => !x.recurringId)) / days;
+}
+
+/* Where this month is heading, from your usual daily spending plus scheduled recurring items. */
+export function forecast() {
+  const d = store.data;
+  const now = today();
+  const m = now.slice(0, 7);
+  const daysLeft = daysIn(m) - dayOfMonth(now);
+  const perDay = dailyVariable();
+  const recOut = upcomingRecurring("expense");
+  const recIn = upcomingRecurring("income");
+  const spent = sum(d.expenses.filter((x) => x.date.slice(0, 7) === m));
+  const earned = sum(d.income.filter((x) => x.date.slice(0, 7) === m));
+  const spending = Math.round(spent + perDay * daysLeft + recOut);
+  const income = earned + recIn;
+  const liquidNow = d.accounts.filter((a) => LIQUID.includes(a.type)).reduce((s2, a) => s2 + accountBalance(a), 0);
+  return {
+    month: m, daysLeft, spent, spending, income, net: income - spending, recOut, recIn,
+    perDay: Math.round(perDay), liquidNow, liquidEnd: Math.round(liquidNow + recIn - recOut - perDay * daysLeft),
+  };
+}
+
+/* Typical monthly spend per category over the last 3 full months that had spending. */
+function usualByCategory() {
+  const d = store.data;
+  const cur = today().slice(0, 7);
+  const months = [1, 2, 3].map((i) => addMonths(cur, -i)).filter((m) => d.expenses.some((x) => x.date.slice(0, 7) === m));
+  const out = new Map();
+  if (months.length < 2) return { months: months.length, map: out };
+  d.expenses.filter((x) => months.includes(x.date.slice(0, 7))).forEach((x) => out.set(x.categoryId, (out.get(x.categoryId) || 0) + x.cents));
+  out.forEach((v, k) => out.set(k, Math.round(v / months.length)));
+  return { months: months.length, map: out };
+}
+
+const niceRound = (cents) => {
+  const step = cents >= 100000 ? 5000 : cents >= 20000 ? 1000 : 500;
+  return Math.ceil(cents / step) * step;
+};
+
+/* Plain-language suggestions worked out from your own numbers. */
+export function recommendations() {
+  const d = store.data;
+  const out = [];
+  const now = today();
+  const m = now.slice(0, 7);
+  const day = dayOfMonth(now);
+  const dim = daysIn(m);
+  const fc = forecast();
+  const usual = usualByCategory();
+
+  // 1. categories heading well above their usual month
+  if (usual.months >= 2 && day >= 5) {
+    const thisMonth = new Map();
+    d.expenses.filter((x) => x.date.slice(0, 7) === m && !x.recurringId).forEach((x) => thisMonth.set(x.categoryId, (thisMonth.get(x.categoryId) || 0) + x.cents));
+    const rising = [];
+    thisMonth.forEach((v, id) => {
+      const avg = usual.map.get(id) || 0;
+      const projected = Math.round((v / day) * dim);
+      if (avg > 0 && projected > avg * 1.25 && projected - avg >= 2000) rising.push({ id, projected, avg });
+    });
+    rising.sort((a, b) => (b.projected - b.avg) - (a.projected - a.avg)).slice(0, 2).forEach((r) => out.push({
+      kind: "change", tone: "warn", title: t("intel.rec.risingTitle", { cat: catNameById(r.id) }),
+      detail: t("intel.rec.rising", { cat: catNameById(r.id), projected: money(r.projected), usual: money(r.avg), save: money(r.projected - r.avg) }),
+    }));
+  }
+
+  // 2. spending more than you earn
+  if (fc.income > 0 && fc.net < 0) {
+    out.push({ kind: "pace", tone: "bad", title: t("intel.rec.overspendTitle"), detail: t("intel.rec.overspend", { amount: money(-fc.net) }) });
+  }
+
+  // 3. unusual single expenses in the last 14 days
+  const since = addDays(now, -13);
+  const from90 = addDays(now, -89);
+  const unusual = [];
+  d.expenses.filter((x) => x.date >= since && !x.recurringId).forEach((x) => {
+    const same = d.expenses.filter((y) => y.categoryId === x.categoryId && y.date >= from90 && y.id !== x.id && !y.recurringId).map((y) => y.cents).sort((a, b) => a - b);
+    if (same.length < 5) return;
+    const median = same[Math.floor(same.length / 2)];
+    if (x.cents >= median * 3 && x.cents - median >= 3000) unusual.push({ x, median });
+  });
+  unusual.sort((a, b) => b.x.cents / b.median - a.x.cents / a.median).slice(0, 1).forEach(({ x, median }) => out.push({
+    kind: "biggest", tone: "warn", title: t("intel.rec.unusualTitle"),
+    detail: t("intel.rec.unusual", { what: x.note || catNameById(x.categoryId), amount: money(x.cents), date: fmtDate(x.date, { day: "numeric", month: "short" }), usual: money(median), cat: catNameById(x.categoryId) }),
+  }));
+
+  // 4. emergency fund
+  const monthly = avgMonthlySpending();
+  if (monthly > 0) {
+    const target = monthly * d.settings.emergencyMonths;
+    const saved = emergencySaved();
+    if (saved < target) {
+      const perMonth = niceRound(Math.ceil((target - saved) / 12));
+      out.push({
+        kind: "noSpend", tone: "neutral",
+        title: t(d.goals.some((g) => g.emergency) ? "intel.rec.emergencyTitle" : "intel.rec.emergencyStartTitle"),
+        detail: t("intel.rec.emergency", { amount: money(perMonth), months: d.settings.emergencyMonths }),
+      });
+    }
+  }
+
+  // 5. goals that need more than you are saving
+  d.goals.forEach((g) => {
+    const need = goalMonthlyNeed(g);
+    if (need && fc.income > 0 && need > Math.max(0, fc.net)) {
+      out.push({ kind: "weekday", tone: "warn", title: t("intel.rec.goalTitle", { name: g.name }), detail: t("intel.rec.goal", { need: money(need), net: money(Math.max(0, fc.net)) }) });
+    }
+  });
+
+  // 6. recurring costs
+  const recMonthly = recurringMonthly("expense");
+  const incMonthly = fc.income || recurringMonthly("income");
+  if (recMonthly > 0 && (d.recurring.filter((r) => r.type === "expense").length >= 3 || (incMonthly && recMonthly / incMonthly >= 0.15))) {
+    out.push({
+      kind: "frequent", tone: "neutral", title: t("intel.rec.recurringTitle"),
+      detail: incMonthly ? t("intel.rec.recurringPct", { amount: money(recMonthly), pct: Math.round((recMonthly / incMonthly) * 100) }) : t("intel.rec.recurring", { amount: money(recMonthly) }),
+    });
+  }
+
+  // 7. a limit for the biggest category without one
+  if (usual.months >= 2) {
+    const free = [...usual.map.entries()].filter(([id]) => id !== OTHER && !(d.categories.find((c) => c.id === id) || {}).budgetCents)
+      .sort((a, b) => b[1] - a[1])[0];
+    if (free && free[1] >= 5000) {
+      out.push({ kind: "catBudget", tone: "neutral", catId: free[0], title: t("intel.rec.limitTitle", { cat: catNameById(free[0]) }), detail: t("intel.rec.limit", { amount: money(niceRound(free[1])) }) });
+    }
+  }
+
+  // 8. good news when nothing needs attention
+  if (!out.some((r) => r.tone === "warn" || r.tone === "bad") && fc.income > 0 && fc.net > 0) {
+    out.unshift({ kind: "noSpend", tone: "good", title: t("intel.rec.onTrackTitle"), detail: t("intel.rec.onTrack", { amount: money(fc.net), pct: Math.round((fc.net / fc.income) * 100) }) });
+  }
+  const order = { bad: 0, warn: 1, good: 2, neutral: 3 };
+  return out.sort((a, b) => order[a.tone] - order[b.tone]);
 }

@@ -4,21 +4,18 @@ A simple expense tracker you install on your phone's home screen. It works offli
 
 ## Features
 
-- **Bottom tabs:** Home, Transactions, Analytics and Plan, with a big **+** button to add an expense or income. Settings is behind the gear icon
-- **Income & balance:** record salary and other income; Home shows what came in and what's left
-- **Financial health score (0–100):** five factors worth 20 points each, from the last 90 days: savings rate, debt-to-income (from the *Debt payments* category), budget adherence, emergency fund coverage and spending consistency, each with a tip
-- **Savings goals:** target, optional date, monthly amount needed, add or take out money; mark one as your emergency fund
-- **Recurring items:** rent, subscriptions or salary added automatically every week, month or year
-- **Quick add:** one-tap chips for things you buy often, and the category is suggested as you type
-- **Safety:** optional 4-digit PIN lock and a reminder to back up
-- **Home:** the month's total, a comparison with last month, budget progress, highlights, spending by category and recent expenses
-- **Highlights:** your projected total for the month, your biggest expense, top category, biggest change from last month, most frequent purchase, busiest day of the week, no-spend days and category budget warnings
-- **Analytics:** week, month and year views with tap-to-read bar charts, an 8-week trend, stats and category trends over the year
-- **Custom categories:** add, rename, recolor or delete categories, and give each its own monthly budget
-- **English and Portuguese (Brazil):** switch in Settings
-- Search and filter expenses, edit or delete with Undo
-- Back up to `.json`, restore, or export a `.csv` spreadsheet
-- Works with no internet connection once it has been opened
+Bottom tabs: **Dashboard · Transactions · + · Analytics · Menu**. The Menu lists every section with its icon.
+
+- **Dashboard:** financial overview with the month's spending, budget, cash flow (6 months in vs out), net worth and smart insights
+- **Transactions:** income, expenses and transfers between accounts, with search, filters by category or account, and recurring items (rent, subscriptions, salary) added automatically
+- **Analytics:** week, month and year reports with tap-to-read charts, stats and category trends
+- **Budgets:** a monthly limit, limits per category with progress, and savings goals (including an emergency fund)
+- **Accounts:** bank accounts, cash, credit cards, savings, investments and other assets, with net worth
+- **Intelligence:** financial health score (0–100), a month-end forecast and recommendations, all worked out on your phone
+- Quick add for things you buy often, category suggestions as you type
+- Optional PIN lock and backup reminders
+- English and Portuguese (Brazil), light and dark themes
+- Back up to `.json`, restore, or export a `.csv` spreadsheet; works offline
 
 ## Put it online (GitHub Pages, free)
 

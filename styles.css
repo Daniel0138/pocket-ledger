@@ -423,6 +423,72 @@ a.icon-btn { color: var(--ink); }
 .quick-add .chip { white-space: nowrap; }
 .quick-add .chip .num { color: var(--muted); font-size: 0.8rem; }
 
+/* ---------- v4: menu, sections, accounts, cash flow ---------- */
+:root { --tile: #eef0f3; --cf-out: var(--graphite); }
+@media (prefers-color-scheme: dark) { :root { --tile: #252b34; --cf-out: var(--titanium); } }
+
+.menu { padding: 4px 18px; gap: 0; }
+.menu-row {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr) 20px; gap: 16px; align-items: center;
+  padding: 16px 0; text-decoration: none; color: var(--ink);
+}
+.menu-row + .menu-row { border-top: 1px solid var(--line); }
+.menu-row > svg:last-child { width: 20px; height: 20px; color: var(--muted); }
+.menu-row:active .menu-icon { background: var(--accent-soft); }
+.menu-icon {
+  width: 52px; height: 52px; border-radius: 15px; background: var(--tile);
+  display: grid; place-items: center; color: var(--ink); flex: none;
+}
+.menu-icon svg { width: 24px; height: 24px; stroke-width: 1.8; }
+.menu-text { display: grid; gap: 2px; min-width: 0; }
+.menu-text b { font-size: 1.08rem; font-weight: 650; letter-spacing: -0.01em; }
+.menu-text small { color: var(--muted); font-size: 0.88rem; line-height: 1.35; }
+
+.link-card { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; text-decoration: none; color: var(--ink); padding: 14px 16px; }
+.link-card:hover { border-color: var(--accent); }
+.link-card > svg:last-child { color: var(--muted); }
+.link-card-text { display: grid; min-width: 0; }
+.link-card-text small { font-size: 0.76rem; color: var(--muted); font-weight: 650; text-transform: uppercase; letter-spacing: 0.06em; }
+.link-card-text b { font-size: 1.2rem; font-weight: 650; }
+.card .health-mini { display: grid; padding: 0 0 8px; border-bottom: 1px dashed var(--line); }
+
+.cash-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0; padding-top: 0; border-top: 0; }
+.cash-flow b { font-size: clamp(0.85rem, 3.6vw, 1.05rem); overflow-wrap: anywhere; }
+.legend { display: flex; gap: 16px; font-size: 0.8rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.lg-in { background: var(--brand); }
+.lg-out { background: var(--cf-out); }
+.cashflow .cf-in { fill: var(--brand); }
+.cashflow .cf-out { fill: var(--cf-out); }
+.cashflow .cf-group:not(.on) rect:not(.hit) { opacity: 0.45; }
+.cashflow .cf-group.on .tick { fill: var(--ink); font-weight: 650; }
+
+.transfer-dot { background: none; box-shadow: inset 0 0 0 2px var(--titanium); }
+.amt.neutral { color: var(--muted); }
+.search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.search-row:has(> :only-child) { grid-template-columns: 1fr; }
+.acct-filter { padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-size: 0.9rem; max-width: 46vw; }
+
+.acct-list { display: grid; }
+.acct-row {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center;
+  border: 0; background: none; text-align: left; padding: 10px 2px;
+}
+.acct-row + .acct-row { border-top: 1px dashed var(--line); }
+.acct-row .menu-icon { width: 44px; height: 44px; border-radius: 13px; }
+.acct-row .menu-icon svg { width: 21px; height: 21px; }
+.acct-row .what { display: grid; min-width: 0; }
+.acct-row .what b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-row .what small { color: var(--muted); font-size: 0.8rem; }
+.acct-row .amt { font-weight: 650; }
+.chip svg { width: 16px; height: 16px; }
+
+.hero-field { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.hero-field input { background: rgb(185 192 201 / .08); border-color: var(--line); color: var(--platinum); }
+.set-limit { color: var(--muted); }
+.intro { padding: 0 4px; }
+
 /* ---------- lock screen ---------- */
 .lock {
   position: fixed; inset: 0; z-index: 20; background: var(--bg);
