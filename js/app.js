@@ -6,7 +6,7 @@ import { monthInsights } from "./insights.js";
 import * as F from "./finance.js";
 import * as Lock from "./lock.js";
 
-const APP_VERSION = "3.0.1";
+const APP_VERSION = "3.1.0";
 const VIEWS = ["home", "activity", "reports", "plan", "settings"];
 const $ = (id) => document.getElementById(id);
 
