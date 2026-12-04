@@ -1,6 +1,6 @@
-/* Pocket Ledger service worker: keeps the app working offline.
+/* NexPocket service worker: keeps the app working offline.
    When you change any app file, bump VERSION so phones pick up the update. */
-const VERSION = "4.0.1";
+const VERSION = "4.1.0";
 const CACHE = `pocket-ledger-${VERSION}`;
 const ASSETS = [
   "./",

@@ -20,7 +20,7 @@ const en = {
   "cmp.samePoint": "this point in {month}", "cmp.lastWeek": "last week", "cmp.lastWeekSoFar": "this point last week",
   "day.today": "Today", "day.yesterday": "Yesterday",
 
-  "welcome.title": "Welcome to Pocket Ledger",
+  "welcome.title": "Welcome to NexPocket",
   "welcome.body": "Record what you spend and see where your money goes. Everything stays on this phone.",
 
   "home.spentIn": "Spent in {month}", "home.highlights": "Highlights", "home.whereItWent": "Where it went",
@@ -91,15 +91,15 @@ const en = {
   "toast.budgetRemoved": "Monthly budget removed", "toast.wiped": "All data deleted",
   "toast.catAdded": "Added {name}", "toast.catSaved": "Saved {name}", "toast.catDeleted": "Deleted {name}",
   "toast.backupDone": "Backup created", "toast.csvDone": "Spreadsheet exported", "toast.nothingToExport": "There are no expenses to export yet.",
-  "toast.notBackup": "That file isn't a Pocket Ledger backup.", "toast.restoredOne": "Restored 1 expense",
+  "toast.notBackup": "That file isn't a NexPocket backup.", "toast.restoredOne": "Restored 1 expense",
   "toast.restoredMany": "Restored {n} expenses", "toast.restoredNone": "Everything in that backup is already here.",
 
   "csv.date": "Date", "csv.category": "Category", "csv.note": "Note", "csv.method": "Paid with", "csv.amount": "Amount", "csv.currency": "Currency",
 
-  "install.android": "Install Pocket Ledger to open it from your home screen and use it offline.",
+  "install.android": "Install NexPocket to open it from your home screen and use it offline.",
   "install.ios": "Install on your iPhone: tap Share in Safari, then Add to Home Screen.",
   "install.install": "Install", "install.notNow": "Not now",
-  "update.text": "A new version of Pocket Ledger is ready.", "update.reload": "Reload",
+  "update.text": "A new version of NexPocket is ready.", "update.reload": "Reload",
 
   "aria.editExpense": "{what}, {amount}. Edit", "aria.showCategory": "Show {cat} expenses",
   "aria.backToThisMonth": "{month}. Tap to go back to this month",
@@ -125,7 +125,7 @@ const pt = {
   "cmp.samePoint": "o mesmo ponto de {month}", "cmp.lastWeek": "a semana passada", "cmp.lastWeekSoFar": "o mesmo ponto da semana passada",
   "day.today": "Hoje", "day.yesterday": "Ontem",
 
-  "welcome.title": "Bem-vindo ao Pocket Ledger",
+  "welcome.title": "Bem-vindo ao NexPocket",
   "welcome.body": "Registre o que você gasta e veja para onde vai o seu dinheiro. Tudo fica salvo neste celular.",
 
   "home.spentIn": "Gasto em {month}", "home.highlights": "Destaques", "home.whereItWent": "Para onde foi",
@@ -196,15 +196,15 @@ const pt = {
   "toast.budgetRemoved": "Orçamento mensal removido", "toast.wiped": "Todos os dados foram apagados",
   "toast.catAdded": "{name} adicionada", "toast.catSaved": "{name} salva", "toast.catDeleted": "{name} apagada",
   "toast.backupDone": "Backup criado", "toast.csvDone": "Planilha exportada", "toast.nothingToExport": "Ainda não há gastos para exportar.",
-  "toast.notBackup": "Esse arquivo não é um backup do Pocket Ledger.", "toast.restoredOne": "1 gasto restaurado",
+  "toast.notBackup": "Esse arquivo não é um backup do NexPocket.", "toast.restoredOne": "1 gasto restaurado",
   "toast.restoredMany": "{n} gastos restaurados", "toast.restoredNone": "Tudo desse backup já está aqui.",
 
   "csv.date": "Data", "csv.category": "Categoria", "csv.note": "Descrição", "csv.method": "Pago com", "csv.amount": "Valor", "csv.currency": "Moeda",
 
-  "install.android": "Instale o Pocket Ledger para abrir pela tela inicial e usar sem internet.",
+  "install.android": "Instale o NexPocket para abrir pela tela inicial e usar sem internet.",
   "install.ios": "Instale no iPhone: toque em Compartilhar no Safari e depois em Adicionar à Tela de Início.",
   "install.install": "Instalar", "install.notNow": "Agora não",
-  "update.text": "Uma nova versão do Pocket Ledger está pronta.", "update.reload": "Atualizar",
+  "update.text": "Uma nova versão do NexPocket está pronta.", "update.reload": "Atualizar",
 
   "aria.editExpense": "{what}, {amount}. Editar", "aria.showCategory": "Mostrar gastos de {cat}",
   "aria.backToThisMonth": "{month}. Toque para voltar a este mês",
@@ -305,7 +305,7 @@ Object.assign(en, {
   "rec.willAddOne": "1 past entry will be added now.", "rec.willAddMany": "{n} past entries will be added now.",
   "rec.firstOn": "First one on {date}.",
 
-  "lock.title": "Enter your PIN", "lock.sub": "Pocket Ledger is locked", "lock.delete": "Delete",
+  "lock.title": "Enter your PIN", "lock.sub": "NexPocket is locked", "lock.delete": "Delete",
   "lock.cancel": "Cancel", "lock.newTitle": "Choose a 4-digit PIN", "lock.newSub": "You'll enter it each time you open the app.",
   "lock.confirmTitle": "Enter it again to confirm", "lock.mismatch": "Those didn't match. Choose a PIN",
   "lock.currentTitle": "Enter your current PIN", "lock.wrong": "Wrong PIN. Try again.", "lock.wait": "Too many tries. Wait 30 seconds.",
@@ -406,7 +406,7 @@ Object.assign(pt, {
   "rec.willAddOne": "1 registro anterior será adicionado agora.", "rec.willAddMany": "{n} registros anteriores serão adicionados agora.",
   "rec.firstOn": "O primeiro será em {date}.",
 
-  "lock.title": "Digite seu PIN", "lock.sub": "O Pocket Ledger está bloqueado", "lock.delete": "Apagar",
+  "lock.title": "Digite seu PIN", "lock.sub": "O NexPocket está bloqueado", "lock.delete": "Apagar",
   "lock.cancel": "Cancelar", "lock.newTitle": "Escolha um PIN de 4 dígitos", "lock.newSub": "Você vai digitá-lo sempre que abrir o app.",
   "lock.confirmTitle": "Digite de novo para confirmar", "lock.mismatch": "Os PINs não conferem. Escolha um PIN",
   "lock.currentTitle": "Digite seu PIN atual", "lock.wrong": "PIN incorreto. Tente de novo.", "lock.wait": "Muitas tentativas. Aguarde 30 segundos.",
@@ -575,7 +575,7 @@ export function applyStatic(root = document) {
   root.querySelectorAll("[data-i18n]").forEach((e) => { e.textContent = t(e.dataset.i18n); });
   root.querySelectorAll("[data-i18n-ph]").forEach((e) => { e.placeholder = t(e.dataset.i18nPh); });
   root.querySelectorAll("[data-i18n-aria]").forEach((e) => { e.setAttribute("aria-label", t(e.dataset.i18nAria)); });
-  document.title = "Pocket Ledger";
+  document.title = "NexPocket";
 }
 
 export const _dicts = DICTS; // used by the key check in tests

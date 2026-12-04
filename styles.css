@@ -1,26 +1,29 @@
 /* Pocket Ledger: phone-first. Sticky top bar, one column of cards, bottom tab bar with a raised add button.
    Amounts use a monospace face, like a receipt. */
-/* Palette: Obsidian #090B0E · Graphite #1B2027 · Titanium #B9C0C9 · Platinum #E7E9ED
-   Financial green #368A76 · Alert #C47D65. Text tones are deepened/lightened from these to stay readable. */
+/* NexPocket palette. Primary: Deep navy #070D22 / #121D3D · Silver #C0C7D2 · Electric blue #0A72F5.
+   Support: a silver-white background #EEF1F6 and Alert #C47D65 for warnings.
+   Text tones are deepened (light theme) or brightened (dark theme) from these to stay readable. */
 :root {
-  --obsidian: #090B0E; --graphite: #1B2027; --titanium: #B9C0C9; --platinum: #E7E9ED;
-  --green: #368A76; --alert: #C47D65;
+  --navy: #070D22; --navy-2: #121D3D; --silver: #C0C7D2; --silver-white: #EEF1F6;
+  /* older names kept so every rule follows the new palette */
+  --obsidian: var(--navy); --graphite: var(--navy-2); --titanium: var(--silver); --platinum: var(--silver-white);
+  --electric: #0A72F5; --alert: #C47D65;
   --bg: var(--platinum);
   --surface: #ffffff;
   --ink: var(--obsidian);
-  --muted: #5c6470;
-  --line: #d3d7dd;
-  --grid: #eceef1;
-  --brand: var(--green);              /* bars, rings, progress, + button */
-  --accent: #2c7363;                  /* links, selected chips, focus */
-  --accent-soft: #e1eeea;
+  --muted: #5a6478;
+  --line: #d5dbe5;
+  --grid: #e8ecf2;
+  --brand: var(--electric);              /* bars, rings, progress, + button */
+  --accent: #1559e0;                  /* links, selected chips, focus */
+  --accent-soft: #e3ecfd;
   --primary-bg: var(--obsidian); --primary-ink: var(--platinum);
-  --good: #2c7363; --good-soft: #e1eeea;
+  --good: #1559e0; --good-soft: #e3ecfd;
   --warn: #a55e48; --warn-soft: #f6e9e4;
   --bad: #93402b;  --bad-soft: #f4e2dc;
   --warn-fill: var(--alert); --bad-fill: #a5503a;
   /* the dark "card" used for the main summary, in both themes */
-  --hero-bg: linear-gradient(150deg, #232932 0%, var(--graphite) 45%, #12161b 100%);
+  --hero-bg: radial-gradient(120% 90% at 85% 0%, rgb(10 114 245 / .28) 0%, transparent 55%), linear-gradient(150deg, #1a2850 0%, var(--navy-2) 45%, var(--navy) 100%);
   --hero-surface: var(--graphite);
   /* category colours: validated categorical set + "Other" neutral */
   --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600; --c5: #ee7fac; --c6: #008a17;
@@ -33,15 +36,15 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: var(--obsidian); --surface: var(--graphite); --ink: var(--platinum); --muted: #9aa2ad;
-    --line: #2a313b; --grid: #252b34;
-    --accent: #4fa58f; --accent-soft: #1d2f2b;
+    --bg: var(--obsidian); --surface: var(--graphite); --ink: var(--platinum); --muted: #97a1b5;
+    --line: #243055; --grid: #1c2648;
+    --accent: #4d8dff; --accent-soft: #14244d;
     --primary-bg: var(--platinum); --primary-ink: var(--obsidian);
-    --good: #4fa58f; --good-soft: #1d2f2b;
-    --warn: var(--alert); --warn-soft: #33241f;
-    --bad: #d9917a;  --bad-soft: #3a2520;
+    --good: #4d8dff; --good-soft: #14244d;
+    --warn: var(--alert); --warn-soft: #2e2230;
+    --bad: #d9917a;  --bad-soft: #33212b;
     --warn-fill: var(--alert); --bad-fill: #d9917a;
-    --hero-bg: linear-gradient(150deg, #262d37 0%, var(--graphite) 50%, #101317 100%);
+    --hero-bg: radial-gradient(120% 90% at 85% 0%, rgb(10 114 245 / .32) 0%, transparent 55%), linear-gradient(150deg, #1c2a55 0%, var(--navy-2) 50%, #050a1a 100%);
     --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; --c6: #0aac23;
     --c7: #9887ef; --c8: #eb6263; --c9: #1aa6c9; --c10: #c8693f; --c11: #8d95ad;
     color-scheme: dark;
@@ -124,16 +127,16 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .pill-btn { border: 0; background: var(--primary-bg); color: var(--primary-ink); padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 0.9rem; }
 .text-btn { border: 0; background: none; color: var(--accent); padding: 6px 4px; font-weight: 600; font-size: 0.9rem; white-space: nowrap; }
 
-/* ---------- summary card: graphite "bank card" in both themes ---------- */
+/* ---------- summary card: deep navy "bank card" in both themes ---------- */
 .card.summary {
-  background: var(--hero-bg); border-color: rgb(185 192 201 / .14); color: var(--platinum);
-  --ink: var(--platinum); --muted: var(--titanium); --line: rgb(185 192 201 / .16); --grid: rgb(185 192 201 / .14);
-  --surface: var(--hero-surface); --accent: #6cbca7; --accent-soft: rgb(54 138 118 / .22);
-  --good: #6cbca7; --warn: #dfa08b; --bad: #e8a38d; --warn-fill: var(--alert); --bad-fill: #e08d74;
+  background: var(--hero-bg); border-color: rgb(192 199 210 / .14); color: var(--platinum);
+  --ink: var(--platinum); --muted: var(--titanium); --line: rgb(192 199 210 / .16); --grid: rgb(192 199 210 / .14);
+  --surface: var(--hero-surface); --accent: #7aa9ff; --accent-soft: rgb(10 114 245 / .25);
+  --good: #7aa9ff; --warn: #dfa08b; --bad: #e8a38d; --warn-fill: var(--alert); --bad-fill: #e08d74;
   box-shadow: 0 10px 30px rgb(9 11 14 / .18);
 }
 .card.summary .eyebrow { color: var(--titanium); }
-.card.summary .period-label:hover, .card.summary .text-btn:hover { background: rgb(185 192 201 / .1); }
+.card.summary .period-label:hover, .card.summary .text-btn:hover { background: rgb(192 199 210 / .1); }
 
 /* ---------- welcome ---------- */
 .welcome { background: var(--accent-soft); border-color: transparent; }
@@ -297,7 +300,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
   font-size: 0.93rem; box-shadow: 0 8px 24px rgb(0 0 0 / .25);
 }
 .toast[hidden] { display: none; }
-.toast .text-btn { color: #7cc6b2; }
+.toast .text-btn { color: #8db6ff; }
 
 /* ---------- sheets ---------- */
 dialog {
@@ -424,8 +427,8 @@ a.icon-btn { color: var(--ink); }
 .quick-add .chip .num { color: var(--muted); font-size: 0.8rem; }
 
 /* ---------- v4: menu, sections, accounts, cash flow ---------- */
-:root { --tile: #eef0f3; --cf-out: var(--graphite); }
-@media (prefers-color-scheme: dark) { :root { --tile: #252b34; --cf-out: var(--titanium); } }
+:root { --tile: #edf1f7; --cf-out: var(--navy-2); }
+@media (prefers-color-scheme: dark) { :root { --tile: #1b2650; --cf-out: var(--silver); } }
 
 .menu { padding: 4px 18px; gap: 0; }
 .menu-row {
@@ -485,7 +488,7 @@ a.icon-btn { color: var(--ink); }
 .chip svg { width: 16px; height: 16px; }
 
 .hero-field { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-.hero-field input { background: rgb(185 192 201 / .08); border-color: var(--line); color: var(--platinum); }
+.hero-field input { background: rgb(192 199 210 / .08); border-color: var(--line); color: var(--platinum); }
 .set-limit { color: var(--muted); }
 .intro { padding: 0 4px; }
 

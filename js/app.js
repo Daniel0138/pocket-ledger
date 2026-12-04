@@ -1,4 +1,4 @@
-/* Pocket Ledger: screens, forms and wiring. */
+/* NexPocket: screens, forms and wiring. */
 import { t, setLang, applyStatic, LANGS } from "./i18n.js";
 import * as S from "./store.js";
 import { barChart, miniBars } from "./charts.js";
@@ -6,7 +6,7 @@ import { monthInsights } from "./insights.js";
 import * as F from "./finance.js";
 import * as Lock from "./lock.js";
 
-const APP_VERSION = "4.0.1";
+const APP_VERSION = "4.1.0";
 const VIEWS = ["home", "activity", "reports", "menu", "budgets", "accounts", "intelligence", "settings"];
 const ALIASES = { expenses: "activity", plan: "intelligence", dashboard: "home", transactions: "activity", analytics: "reports" };
 const SUBPAGES = ["budgets", "accounts", "intelligence", "settings"];
@@ -1134,10 +1134,10 @@ function renderSettings() {
     () => { wipeAll(); toast(t("toast.wiped")); });
   root.append(card(cardHead(t("settings.startOver")), wipe));
 
-  const about = h("p", { class: "hint small center", text: `Pocket Ledger ${APP_VERSION}` });
+  const about = h("p", { class: "hint small center", text: `NexPocket ${APP_VERSION}` });
   if (navigator.storage && navigator.storage.persisted) {
     navigator.storage.persisted().then((p) => {
-      about.textContent = `Pocket Ledger ${APP_VERSION} · ${t(p ? "settings.storageSafe" : "settings.storageRisk")}`;
+      about.textContent = `NexPocket ${APP_VERSION} · ${t(p ? "settings.storageSafe" : "settings.storageRisk")}`;
     }).catch(() => {});
   }
   root.append(about);
@@ -1798,8 +1798,8 @@ async function deliverFile(name, mime, text) {
 }
 
 async function backup() {
-  const payload = { app: "pocket-ledger", exportedAt: new Date().toISOString(), ...D() };
-  if (await deliverFile(`pocket-ledger-backup-${S.today()}.json`, "application/json", JSON.stringify(payload, null, 1))) {
+  const payload = { app: "nexpocket", exportedAt: new Date().toISOString(), ...D() };
+  if (await deliverFile(`nexpocket-backup-${S.today()}.json`, "application/json", JSON.stringify(payload, null, 1))) {
     D().settings.lastBackupAt = Date.now();
     prefs.backupSnoozeUntil = 0;
     S.savePrefs(prefs);
@@ -1830,7 +1830,7 @@ async function exportCsv() {
     ]);
   });
   const csv = "﻿" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
-  if (await deliverFile(`pocket-ledger-${S.today()}.csv`, "text/csv", csv)) toast(t("toast.csvDone"));
+  if (await deliverFile(`nexpocket-${S.today()}.csv`, "text/csv", csv)) toast(t("toast.csvDone"));
 }
 
 async function restore(file) {

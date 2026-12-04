@@ -1,4 +1,4 @@
-# Pocket Ledger
+# NexPocket
 
 A simple expense tracker you install on your phone's home screen. It works offline, and your data stays on your device. There are no accounts and no server.
 
