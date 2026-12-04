@@ -6,7 +6,7 @@ import { monthInsights } from "./insights.js";
 import * as F from "./finance.js";
 import * as Lock from "./lock.js";
 
-const APP_VERSION = "4.0.0";
+const APP_VERSION = "4.0.1";
 const VIEWS = ["home", "activity", "reports", "menu", "budgets", "accounts", "intelligence", "settings"];
 const ALIASES = { expenses: "activity", plan: "intelligence", dashboard: "home", transactions: "activity", analytics: "reports" };
 const SUBPAGES = ["budgets", "accounts", "intelligence", "settings"];
